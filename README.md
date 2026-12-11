@@ -1,5 +1,10 @@
 # DARCY Backend
 
+## Infraestrutura
+
+Consulte o [mapa permanente de infraestrutura e hospedagem](docs/INFRAESTRUTURA-HOSPEDAGEM.md)
+antes de investigar EasyPanel, HostGator, Supabase ou os ambientes E2E.
+
 ## CI
 
 O workflow `.github/workflows/ci.yml` executa em `push` e `pull_request`:
