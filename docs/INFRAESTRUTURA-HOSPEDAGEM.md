@@ -125,7 +125,7 @@ O procedimento protegido para inventário de migrations deve:
 - distinguir falha de conexão de migration pendente/divergente;
 - não oferecer `migrate deploy`, `db push`, reset ou qualquer escrita.
 
-Essa consulta não foi executada nesta F07/F08. Não há autorização para acessar o
+Essa consulta não foi executada nesta F07/F08/F09. Não há autorização para acessar o
 E2E remoto nem para aplicar migrations.
 
 Inventário no código local:
@@ -139,6 +139,31 @@ O banco Alpha pode não possuir as migrations da maturação; a aplicação efet
 no banco continua PENDENTE de consulta protegida. A divergência do relatório
 anterior veio de uma listagem incompleta do índice Git, que não refletia o
 diretório de migrations efetivo do worktree Alpha.
+
+Checksums SHA-256 dos SQL relevantes no código local:
+
+| Migration | Alpha | Maturação |
+|---|---|---|
+| `20260929120000_initial_domain` | `ecc16adebd8c48baccbff149c81a582d0d430cb5b9a88334907d6c3f87edb21f` | idêntico |
+| `20261027150000_profile_personalization` | `47250d6bf3e870e4729f77d6c8dbddf3fd5cc1acc3d78bd7896b34f93d8ba16b` | ausente |
+| `20261023140000_resumo_academico_history` | ausente | `521454a921f3d595bdfc4bb805bbb930b0880496d914b5d2606df7e7941a471a` |
+| `20261023150000_resumo_academico_progress_revision` | ausente | `a339d95ca01231a083dc7635a689ef0b3b9b741bad483a75058dfcdbd3a50e66` |
+| `20261024120000_resumo_academico_text_versions` | ausente | `39c2fb0b830b4bd3170ce8c38574e10fd12b9c8ac71ff4152fc7932bc7051b69` |
+| `20261103120000_resumo_academico_restoration_event` | ausente | `e3c3806c20e9716b96c8fd0d3a17237f7e90e3e581ec45e84fcd02e128def09d` |
+| `20261124190000_resumo_academico_scientific_diagnoses` | ausente | `7aecd5b707c2723dc3727a4856a28dde151cf1b3af01c2af7bf1e5930c00f183` |
+
+As migrations de histórico, revisão, versões, restauração e diagnósticos são
+aditivas e dependem das tabelas/enumerações criadas anteriormente. A migration
+Alpha de personalização adiciona apenas `profiles.full_name` e `profiles.phone`.
+O schema Alpha e `ProfileService` usam esses campos; o schema de maturação atual
+não os declara e o serviço correspondente não está presente nessa linha. Essa
+é uma incompatibilidade real de modelo, não uma divergência de checksum.
+
+Não é seguro copiar a migration Alpha diretamente para uma base de maturação já
+com migrations posteriores: a ordem histórica ficaria divergente. A estratégia
+recomendada é uma migration futura, aditiva e idempotente, com `ADD COLUMN IF
+NOT EXISTS`, acompanhada da inclusão dos campos no schema e de testes em bancos
+descartáveis. Essa ponte não foi criada nem aplicada nesta tarefa.
 
 ## 6. Ambientes
 
@@ -205,7 +230,30 @@ O frontend recebe `VITE_API_BASE_URL`, `VITE_SUPABASE_URL` e
 `VITE_SUPABASE_PUBLISHABLE_KEY` no build. Chaves privadas, service role,
 DATABASE_URL e credenciais de IA nunca podem ser incorporadas ao bundle.
 
-## 8. Segurança e futura atualização
+## 8. Validação F09
+
+Validações offline no commit documental e no código de maturação:
+
+- Vitest backend: **390/390**.
+- TypeScript e test-typecheck: aprovados.
+- Build backend: aprovado.
+- Prisma validate em worktree limpo da maturação: aprovado.
+- Prisma validate em worktree limpo do Alpha: aprovado.
+- `git diff --check`: aprovado.
+- Worktrees temporários e caches privados removidos após os builds.
+
+Os cenários PostgreSQL sintéticos A (instalação nova), B (evolução do Alpha) e
+C (evolução da maturação) **não foram executados**: o daemon Docker e um
+servidor PostgreSQL local estavam indisponíveis. Não foram usados R1, E2E
+remoto, Alpha ou qualquer volume persistente como substituto. A ausência desses
+testes mantém a reconciliação de histórico em estado **PENDENTE** para a próxima
+autorização.
+
+Os workflows CI não contêm etapas de deploy, SSH, cPanel, EasyPanel ou
+migration. O Backend CI do commit documental permaneceu apto a executar apenas
+instalação, typecheck, build, testes e `prisma validate` sintético.
+
+## 9. Segurança e futura atualização
 
 Antes de qualquer atualização Alpha:
 
@@ -224,7 +272,7 @@ Rollback de código é distinto de recuperação de banco: reverter o processo o
 artefato não desfaz migrations. Qualquer migration exige backup, janela,
 compatibilidade retroativa e plano de restauração aprovados separadamente.
 
-## 9. Procedimentos futuros
+## 10. Procedimentos futuros
 
 ### Localizar serviços
 
@@ -253,7 +301,7 @@ publicar em ordem compatível, validar health/readiness e smoke tests, e manter 
 artefato anterior disponível. Para falha de banco, usar o plano de backup e
 recuperação aprovado; não tratar rollback de código como rollback de schema.
 
-## 10. Manutenção
+## 11. Manutenção
 
 Sempre que hospedagem, domínio, branch de deploy, serviço, banco ou procedimento
 de publicação mudar, atualizar este documento no mesmo ciclo autorizado. Registrar
