@@ -28,7 +28,9 @@ necessária não está disponível. CI verde não prova publicação ou homologa
   restauração e versões registrados nos ciclos correspondentes.
 - F13 local: revisão comentada vertical implementada com diagnóstico persistido,
   observação contextual, decisão autoral idempotente e evento de histórico;
-  migration criada, mas não aplicada a nenhum banco.
+  migration criada, mas não aplicada a nenhum banco persistente. A F14 validou
+  a integração em sandbox PostgreSQL descartável e adicionou uma migration
+  aditiva para completar o enum do evento de decisão.
 
 ## Estado dos objetivos D01–D13
 
@@ -39,7 +41,7 @@ necessária não está disponível. CI verde não prova publicação ou homologa
 | D03 | Orientador, Lattes, ORCID e PDF | EM DESENVOLVIMENTO | Exportação PDF frontend existente | Integrações Lattes/ORCID, consentimento e proveniência |
 | D04 | Coerência científica | IMPLEMENTADO, NÃO HOMOLOGADO | Diagnóstico científico persistente e contexto autenticado | Homologação metodológica e critérios de qualidade |
 | D05 | Referências e normas contextuais | EM DESENVOLVIMENTO | Quick action de referências e instruções de formato | Fontes verificáveis, DOI e regras por gênero |
-| D06 | Revisão comentada | IMPLEMENTADO, NÃO HOMOLOGADO | `ScientificReviewService`, rotas autenticadas, card do diagnóstico e testes direcionados F13 | Homologação visual, acessibilidade e revisão com pesquisadores |
+| D06 | Revisão comentada | IMPLEMENTADO, NÃO HOMOLOGADO | `ScientificReviewService`, rotas autenticadas, card do diagnóstico, testes F13 e integração PostgreSQL sintética F14 | Homologação visual completa, acessibilidade e revisão com pesquisadores |
 | D07 | DARCY Insight | NÃO INICIADO | Nenhum painel fundamentado localizado | Indicadores científicos com evidência rastreável |
 | D08 | Artigos relacionados | NÃO INICIADO | Apenas sugestões textuais de referências | Busca real, DOI, links e relevância verificável |
 | D09 | Registro autoral | HOMOLOGADO LOCALMENTE | Histórico, versões, restauração e concorrência PostgreSQL | Homologação visual completa e ativação Alpha |
@@ -132,6 +134,28 @@ frontend. Evidências locais: 8 testes de serviço + 2 de rota backend, 405
 testes backend completos, 121 testes frontend completos, typechecks, Prisma
 validate e build.
 Ainda não houve migration aplicada, E2E remoto ou validação com pesquisadores.
+
+## Registro F14 — homologação integrada da revisão comentada
+
+Foi criado um sandbox PostgreSQL local e descartável, identificado por
+`darcy.scope=f14-scientific-review`, com publicação somente em loopback. O
+histórico completo foi aplicado, incluindo a migration F13 e a migration
+aditiva `20261212130000_resumo_academico_scientific_review_event_type`, que
+completa no PostgreSQL o valor `revisao_comentada_decidida` já presente no
+enum Prisma. A primeira execução demonstrou a inconsistência da migration F13
+ao tentar registrar o evento; nenhuma alteração foi feita em banco persistente.
+
+Após a correção, nove migrations foram aplicadas, `migrate status` informou
+schema atualizado e uma segunda execução de `migrate deploy` não encontrou
+migrations pendentes. A integração sintética comprovou criação, deduplicação,
+aceite, rejeição, idempotência, recarga, ownership, conflito de revisão sem
+efeitos parciais, preservação do progresso/autosave e limpeza dos dados.
+
+Os testes de interface existentes e os contratos de API foram executados como
+evidência offline; o Playwright visual completo não foi executado porque o
+ambiente local disponível não fornece Auth/transportes sintéticos isolados
+para o frontend. Portanto D06 permanece implementado, mas não homologado
+integralmente. Não houve IA real, acesso remoto ou alteração em Alpha/E2E.
 
 ## Roadmap sem autorização automática
 

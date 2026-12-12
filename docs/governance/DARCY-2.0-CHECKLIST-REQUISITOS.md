@@ -27,9 +27,9 @@ objetivo inteiro.
 | D05-R01 | Sugestão de referência inclui contexto e não é apresentada como fonte verificada sem evidência. | Contrato de resposta e teste de proveniência. | EM DESENVOLVIMENTO |
 | D05-R02 | Regras de gênero/instituição/periódico são configuráveis e versionadas. | Modelo de configuração e testes por gênero. | NÃO INICIADO |
 | D05-R03 | DOI/link só é exibido após validação de fonte ou é claramente marcado como sugestão. | Integração de fonte e teste negativo. | NÃO INICIADO |
-| D06-R01 | Usuário pode comentar trecho localizado sem alterar o texto automaticamente. | `ScientificReviewService`, card do diagnóstico e testes F13; âncora é usada somente quando há evidência textual. | IMPLEMENTADO, NÃO HOMOLOGADO |
-| D06-R02 | Aceite/rejeição registra autor, data, versão e decisão. | Modelo/migration de revisão, evento `revisao_comentada_decidida` e testes F13. | IMPLEMENTADO, NÃO HOMOLOGADO |
-| D06-R03 | Comentários respeitam ownership e não expõem texto de outro projeto. | Ownership no serviço/controlador e testes de serviço/rotas F13. | IMPLEMENTADO, NÃO HOMOLOGADO |
+| D06-R01 | Usuário pode comentar trecho localizado sem alterar o texto automaticamente. | `ScientificReviewService`, card do diagnóstico, testes F13 e criação/consulta sintética F14; âncora só é usada quando há evidência textual. | IMPLEMENTADO, NÃO HOMOLOGADO |
+| D06-R02 | Aceite/rejeição registra autor, data, versão e decisão. | Modelo/migrations de revisão, evento `revisao_comentada_decidida`, testes F13 e aceite/rejeição PostgreSQL F14; interface visual ainda pendente. | IMPLEMENTADO, NÃO HOMOLOGADO |
+| D06-R03 | Comentários respeitam ownership e não expõem texto de outro projeto. | Ownership no serviço/controlador, testes F13 e verificação A/B no sandbox F14. | IMPLEMENTADO, NÃO HOMOLOGADO |
 | D07-R01 | Painel apresenta lacunas e etapas derivadas de dados persistidos. | Modelo de indicadores e teste de cálculo. | NÃO INICIADO |
 | D07-R02 | Cada indicador mostra critério, fonte e limitação. | Contrato de métricas e inspeção visual. | NÃO INICIADO |
 | D07-R03 | Painel não transforma métrica demonstrativa em resultado científico. | Teste de rotulagem e revisão humana. | NÃO INICIADO |
@@ -80,3 +80,14 @@ objetivo inteiro.
 Total atual: **57 requisitos** (39 D01–D13 + 18 complementares). Para atualizar
 os indicadores, conte as linhas por status; não converta testes aprovados em
 percentual de produto. Toda alteração deve registrar data, evidência e motivo.
+
+### Evidência F14 — 12/12/2026
+
+O backend da revisão comentada foi exercitado contra PostgreSQL local
+descartável com nove migrations, incluindo a correção aditiva do enum do evento.
+Foram comprovados criação, deduplicação, decisões idempotentes, persistência
+após nova leitura, ownership e conflitos sem evento/alteração parcial. O
+Playwright visual desktop/mobile não foi executado por ausência de Auth e
+transportes sintéticos locais isolados; testes de API, componente e contrato
+permanecem evidência offline. D06-R01/R02/R03 continuam `IMPLEMENTADO, NÃO
+HOMOLOGADO` até a validação visual e com pesquisadores.
