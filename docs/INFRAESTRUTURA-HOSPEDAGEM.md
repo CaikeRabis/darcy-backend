@@ -180,7 +180,7 @@ descartáveis. Essa ponte não foi criada nem aplicada nesta tarefa.
 ### Backend
 
 O Alpha de referência está em `1443d3ce` na branch `deploy/alpha-1.0`; a
-maturação está em `92b9924c` na branch `desenvolvimento/maturacao-darcy`.
+maturação está em `81217037` na branch `desenvolvimento/maturacao-darcy`.
 Entre elas há alterações de configuração, segurança, guards E2E, rate limiting,
 diagnóstico científico, histórico, revisão e versionamento. A Alpha contém o
 domínio inicial e a personalização de perfil; a maturação contém mudanças
@@ -352,9 +352,9 @@ confirmou atualização parcial, preservação de valores existentes, rejeição
 arquivos temporários foram removidos ao final; R1, E2E remoto, Alpha e produção
 não foram acessados.
 
-A candidata F10 está tecnicamente validada para consolidação local. O commit e
-o push permanecem condicionados apenas à auditoria final do diff e do conjunto
-explícito de arquivos F10.
+A F10 foi tecnicamente validada e consolidada no commit `81217037`, publicado
+na branch `desenvolvimento/maturacao-darcy`; o Backend CI correspondente foi
+aprovado. Nenhuma alteração F10 foi publicada no Alpha.
 
 ### Reprodução futura dos cenários PostgreSQL
 
@@ -379,3 +379,98 @@ verificado.
 - [Contrato do histórico](FASE_4B_1_B_CONTRATO_HISTORICO_RESUMO.md)
 - [Estrutura de versões textuais](FASE_4B_1_D2_ESTRUTURA_VERSOES_TEXTUAIS.md)
 - Documento relacionado no repositório irmão: `darcy-frontend/docs/DEPLOY_HOSTINGER_VPS.md`.
+
+## 13. F11 — inventário protegido do Alpha e prontidão operacional
+
+### Identidade e proveniência
+
+Confirmado localmente:
+
+- Backend Alpha: worktree `deploy/alpha-1.0`, commit `1443d3ce`.
+- Frontend Alpha: worktree `deploy/alpha-1.0`, commit `edec1c93`.
+- Backend maturação: commit `81217037`.
+- Frontend maturação: commit `3e39467`.
+- Projeto administrativo Alpha conhecido: `Plataforma Darcy`, ref
+  `knexetasdgspwikpvjkx`.
+- E2E remoto distinto: `awsjpeglhdrrojifnftu`.
+
+Pendente: não há sessão administrativa protegida disponível nesta execução
+para comprovar o SHA/imagem efetivamente ativo no EasyPanel, os arquivos
+publicados no HostGator ou a correspondência efetiva entre o backend implantado
+e o projeto Supabase Alpha. Os commits locais não são tratados como prova dos
+bytes em execução.
+
+### Migrations Alpha
+
+O inventário local contém somente:
+
+1. `20260929120000_initial_domain` —
+   `ecc16adebd8c48baccbff149c81a582d0d430cb5b9a88334907d6c3f87edb21f`;
+2. `20261027150000_profile_personalization` —
+   `47250d6bf3e870e4729f77d6c8dbddf3fd5cc1acc3d78bd7896b34f93d8ba16b`.
+
+O histórico **real** do banco Alpha permanece não verificado. Não foi feita
+conexão porque o único identificador conhecido não comprova, por si só, o alvo
+efetivamente usado pelo serviço e não há credencial/consulta administrativa
+restrita a metadados disponível. Nenhuma migration, backup ou consulta remota
+foi executada.
+
+### Segurança F05
+
+A auditoria local `npm audit --omit=dev` da candidata isolada reporta cinco
+achados **high**: `@prisma/config`, `deepmerge-ts`, `effect`, `prisma` e `zod`.
+As correções oferecidas exigem Prisma 7.10.1 e Zod 4.6.7, ambos major, e não
+foram aplicadas.
+
+`@prisma/config`, `deepmerge-ts`, `effect` e `prisma` pertencem ao caminho do
+CLI/geração/migration e não são carregados pelo `npm start` como dependências da
+API HTTP; permanecem, contudo, risco de supply chain e de manutenção/CI. `zod`
+é runtime e valida corpos de chat, quick actions e progresso. O Express limita
+o corpo a 1 MB, mas alguns arrays/records permanecem sem limites explícitos;
+uma atualização futura deve impor limites de cardinalidade e tamanho antes de
+aceitar o risco. A candidata F05 (morgan 1.12.1, proxy-addr 2.0.8,
+body-parser 1.20.9 e qs 6.16.1) continua sem commit/publicação, portanto não é
+mitigação do Alpha ativo.
+
+Não há aceite automático desses riscos. A decisão humana deve escolher entre
+atualização major testada, mitigação de entrada/observabilidade ou bloqueio da
+publicação.
+
+### IA e consumo
+
+Os limites da maturação são 10 chat/minuto, 6 quick-action/minuto, 3
+diagnósticos/minuto, concorrência 2 por usuário e 10 por processo, com janela
+de 45 segundos. A política permanece desativada por padrão e não foi habilitada.
+
+O armazenamento é local ao processo; o número de réplicas Alpha não foi
+confirmado. Em múltiplas réplicas os limites não são globais. Os providers
+também podem continuar executando após o 504 do deadline. Antes de habilitar a
+política, exigir número de réplicas conhecido, store compartilhado (ou afinidade
+explicitamente justificada), timeout/cancelamento do SDK, orçamento por usuário,
+telemetria de 429/504/latência/tokens e alertas de custo. Nenhuma chamada real
+de IA foi feita nesta F11.
+
+### Plano operacional futuro
+
+1. Confirmar administrativamente EasyPanel, HostGator, SHA/imagem ativa e ref
+   Supabase Alpha.
+2. Obter acesso de leitura mínimo e consultar apenas `_prisma_migrations`,
+   conferindo nomes, estados e checksums.
+3. Gerar backup consistente aprovado, verificar restauração em ambiente
+   descartável e manter o artefato anterior disponível.
+4. Aprovar a candidata de dependências ou mitigação, executar CI limpo e
+   publicar backend compatível com o schema; só depois publicar o artefato
+   estático do frontend.
+5. Manter flags experimentais desativadas, validar health/readiness e executar
+   smoke tests sintéticos de autenticação, ownership, autosave, revisão,
+   histórico e restauração.
+6. Monitorar erros, 409/429/504, latência e custos. Rollback de código ou flag
+   não desfaz migration; recuperação de banco deve usar o backup verificado.
+
+### Parecer F11
+
+**GO CONDICIONAL para preparação operacional.** A análise local, os artefatos
+de referência e o plano estão prontos. A atualização Alpha permanece bloqueada
+até a confirmação independente da identidade ativa, o inventário protegido do
+banco, a decisão sobre os cinco achados high e a aprovação explícita de backup,
+migration e publicação.

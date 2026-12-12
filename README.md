@@ -5,6 +5,15 @@
 Consulte o [mapa permanente de infraestrutura e hospedagem](docs/INFRAESTRUTURA-HOSPEDAGEM.md)
 antes de investigar EasyPanel, HostGator, Supabase ou os ambientes E2E.
 
+## Planejamento DARCY 2.0
+
+O plano mestre e o checklist verificável de requisitos estão em
+[DARCY-2.0-PLANO-MESTRE.md](docs/governance/DARCY-2.0-PLANO-MESTRE.md) e
+[DARCY-2.0-CHECKLIST-REQUISITOS.md](docs/governance/DARCY-2.0-CHECKLIST-REQUISITOS.md).
+Eles são a fonte única para o acompanhamento D01–D13 e requisitos
+complementares; os registros C01–C05 permanecem como histórico de decisões e
+evidências.
+
 ## CI
 
 O workflow `.github/workflows/ci.yml` executa em `push` e `pull_request`:
