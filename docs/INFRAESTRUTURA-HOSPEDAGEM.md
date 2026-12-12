@@ -309,6 +309,70 @@ a data e a origem das evidências, mantendo a distinção entre CONFIRMADA,
 HISTÓRICA e PENDENTE. Não converter observações administrativas em fatos de
 runtime sem comprovação independente.
 
+## 12. F10 — compatibilidade de perfil e histórico Prisma
+
+### Implementação local candidata
+
+A árvore de maturação recebeu localmente, sem publicação, os campos opcionais
+`Profile.fullName` (mapeado para `profiles.full_name`) e `Profile.phone`, além
+da cópia exata da migration histórica Alpha
+`20261027150000_profile_personalization`. O SHA-256 do SQL permanece
+`47250d6bf3e870e4729f77d6c8dbddf3fd5cc1acc3d78bd7896b34f93d8ba16b`.
+
+O `ProfileService` agora mantém a identidade pelo UUID autenticado, preenche
+metadados somente quando o campo ainda está nulo, normaliza telefone brasileiro
+e expõe leitura/atualização autenticadas no contrato `/api/auth/me`. Nenhum
+campo recebido pelo cliente é usado para autorização. A alteração é compatível
+com perfis legados nulos e não altera projetos, histórico, revisão, versões ou
+diagnósticos.
+
+### Validação dinâmica e publicação controlada
+
+As validações offline locais passaram: Prisma generate/validate, TypeScript,
+test-typecheck, build, `git diff --check`, varredura de segredos e testes
+direcionados de perfil/autenticação (5 testes).
+
+Os três cenários PostgreSQL foram executados em containers descartáveis
+`postgres:17-alpine`, rede exclusiva e portas loopback, sem volume persistente:
+
+- **A — instalação nova:** sete migrations aplicadas desde o banco vazio;
+  status final sem pendências.
+- **B — evolução Alpha:** `initial_domain` + `profile_personalization`, perfil
+  sintético inserido, demais migrations aplicadas; `full_name` e `phone`
+  preservados.
+- **C — evolução maturação:** seis migrations originais e dados sintéticos de
+  projeto, progresso, histórico, versão e diagnóstico; a migration histórica
+  de personalização foi aplicada posteriormente sem divergência.
+
+Nos três bancos o schema de tabelas, colunas e enums foi idêntico; cada
+migration apareceu uma única vez, a segunda execução de `migrate deploy` foi
+idempotente e `migrate status` retornou schema atualizado. O smoke funcional
+confirmou atualização parcial, preservação de valores existentes, rejeição de
+`null` e isolamento entre perfis sintéticos. Os containers, a rede e os
+arquivos temporários foram removidos ao final; R1, E2E remoto, Alpha e produção
+não foram acessados.
+
+A candidata F10 está tecnicamente validada para consolidação local. O commit e
+o push permanecem condicionados apenas à auditoria final do diff e do conjunto
+explícito de arquivos F10.
+
+### Reprodução futura dos cenários PostgreSQL
+
+Com um PostgreSQL descartável disponível, os cenários devem ser executados em
+três bancos/containers identificados exclusivamente para a execução: A inicia
+vazio e aplica a sequência completa; B aplica primeiro `initial_domain` e
+`profile_personalization`, insere um perfil sintético e então aplica apenas as
+migrations restantes da linha consolidada; C aplica as seis migrations da maturação, insere projeto/progresso,
+histórico, versão e diagnóstico sintéticos e então aplica a linha consolidada.
+Cada cenário usa `DATABASE_URL` e `DIRECT_URL` temporários apontando para o
+mesmo banco local, executa `npx prisma migrate deploy --schema=prisma/schema.prisma`
+e consulta apenas `_prisma_migrations`, `profiles` e as tabelas sintéticas para
+comprovar ausência de divergência, duplicação e perda de dados. A execução deve
+terminar com `prisma migrate status` sem pendências e destruir somente os
+recursos temporários identificados. Esses comandos permanecem um plano
+reprodutível; foi executado na F10 com containers descartáveis e cleanup
+verificado.
+
 ## Referências
 
 - [Contexto persistente e governança](governance/DARCY_CONTEXT.md)

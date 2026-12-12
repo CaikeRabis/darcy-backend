@@ -53,6 +53,8 @@ enum ResumoAcademicoTextOrigin {
 model Profile {
   /// UUID correspondente a auth.users.id, gerenciado pelo Supabase Auth.
   id                  String                               @id @db.Uuid
+  fullName            String?                              @map("full_name")
+  phone               String?
   projects            Project[]
   scientificDiagnoses ResumoAcademicoScientificDiagnosis[]
   createdAt           DateTime                             @default(now()) @map("created_at")
