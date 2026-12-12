@@ -25,6 +25,7 @@ enum ResumoAcademicoEventType {
   classificacao_cientifica_alterada
   resumo_consolidado
   restauracao
+  revisao_comentada_decidida
 }
 
 enum ResumoAcademicoEventActor {
@@ -50,6 +51,12 @@ enum ResumoAcademicoTextOrigin {
   restauracao
 }
 
+enum ResumoAcademicoScientificReviewDecision {
+  pendente
+  aceito
+  rejeitado
+}
+
 model Profile {
   /// UUID correspondente a auth.users.id, gerenciado pelo Supabase Auth.
   id                  String                               @id @db.Uuid
@@ -57,6 +64,7 @@ model Profile {
   phone               String?
   projects            Project[]
   scientificDiagnoses ResumoAcademicoScientificDiagnosis[]
+  scientificReviews   ResumoAcademicoScientificReview[]
   createdAt           DateTime                             @default(now()) @map("created_at")
   updatedAt           DateTime                             @updatedAt @map("updated_at")
 
@@ -74,6 +82,7 @@ model Project {
   resumoAcademicoHistory             ResumoAcademicoHistoryEvent[]
   resumoAcademicoTextVersions        ResumoAcademicoTextVersion[]
   resumoAcademicoScientificDiagnoses ResumoAcademicoScientificDiagnosis[]
+  resumoAcademicoScientificReviews   ResumoAcademicoScientificReview[]
   createdAt                          DateTime                             @default(now()) @map("created_at")
   updatedAt                          DateTime                             @updatedAt @map("updated_at")
 
@@ -155,10 +164,42 @@ model ResumoAcademicoScientificDiagnosis {
   project          Project                     @relation(fields: [projectId], references: [id], onDelete: Cascade)
   profile          Profile                     @relation(fields: [profileId], references: [id], onDelete: Cascade)
   textVersion      ResumoAcademicoTextVersion? @relation(fields: [textVersionId], references: [id], onDelete: SetNull)
+  reviews          ResumoAcademicoScientificReview[]
   createdAt        DateTime                    @default(now()) @map("created_at")
 
   @@unique([projectId, analyzedRevision, scope])
   @@index([projectId, createdAt])
   @@index([projectId, analyzedRevision])
   @@map("resumo_academico_scientific_diagnoses")
+}
+
+/// Observação contextual apresentada ao pesquisador. A decisão é humana,
+/// imutável quanto ao diagnóstico analisado e não altera o texto automaticamente.
+model ResumoAcademicoScientificReview {
+  id               String                                  @id @default(cuid())
+  projectId        String                                  @map("project_id")
+  profileId        String                                  @map("profile_id") @db.Uuid
+  diagnosisId      String                                  @map("diagnosis_id")
+  analyzedRevision Int                                     @map("analyzed_revision")
+  findingIndex     Int                                     @map("finding_index")
+  scopeKey         String                                  @map("scope_key")
+  section          ResumoAcademicoSection?
+  anchorText       String?                                 @map("anchor_text") @db.VarChar(500)
+  observation      String                                  @db.Text
+  rationale        String                                  @db.Text
+  suggestion       String?                                 @db.Text
+  decision         ResumoAcademicoScientificReviewDecision @default(pendente)
+  decisionNote     String?                                 @map("decision_note") @db.Text
+  creationOperationId String                               @unique @map("creation_operation_id")
+  decisionOperationId String?                              @unique @map("decision_operation_id")
+  createdAt        DateTime                                @default(now()) @map("created_at")
+  updatedAt        DateTime                                @updatedAt @map("updated_at")
+  decidedAt        DateTime?                               @map("decided_at")
+  project          Project                                 @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  profile          Profile                                 @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  diagnosis        ResumoAcademicoScientificDiagnosis      @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, analyzedRevision])
+  @@index([projectId, diagnosisId])
+  @@map("resumo_academico_scientific_reviews")
 }

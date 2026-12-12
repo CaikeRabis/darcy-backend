@@ -37,6 +37,13 @@ import { ScientificDiagnosisService } from '../services/ScientificDiagnosisServi
 import { runLimitedAiOperation } from '../middlewares/aiUsageLimit'
 import { getOwnedScientificDiagnosis, listOwnedScientificDiagnoses, persistScientificDiagnosis } from '../services/ScientificDiagnosisPersistenceService'
 import { ResumoAcademicoSection } from '@prisma/client'
+import {
+  createScientificReview,
+  decideScientificReview,
+  listOwnedScientificReviews,
+  ScientificReviewDecisionConflictError,
+  ScientificReviewRevisionConflictError,
+} from '../services/ScientificReviewService'
 
 const ProjectParamsSchema = z.object({
   projectId: z.string().min(1).max(100),
@@ -70,6 +77,22 @@ const ScientificDiagnosisRequestSchema = z.object({
 const ScientificDiagnosesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(25),
   beforeCreatedAt: z.string().datetime({ offset: true }).optional(),
+}).strict()
+
+const ScientificReviewCreateSchema = z.object({
+  findingIndex: z.number().int().min(0).max(7),
+  operationId: z.string().trim().min(1).max(120),
+}).strict()
+
+const ScientificReviewListQuerySchema = z.object({
+  diagnosisId: z.string().trim().min(1).max(120).optional(),
+}).strict()
+
+const ScientificReviewDecisionSchema = z.object({
+  decision: z.enum(['aceito', 'rejeitado']),
+  expectedRevision: z.number().int().nonnegative(),
+  operationId: z.string().trim().min(1).max(120),
+  decisionNote: z.string().trim().max(1_000).optional(),
 }).strict()
 
 function getAuthenticatedProfileId(request: Request): string | null {
@@ -144,6 +167,10 @@ function sendInvalidMilestone(response: Response, message: string): void {
       message,
     },
   })
+}
+
+function sendScientificReviewConflict(response: Response, message = 'A observação científica está desatualizada ou já possui outra decisão.'): void {
+  response.status(409).json({ ok: false, error: { code: 'SCIENTIFIC_REVIEW_CONFLICT', message } })
 }
 
 export class ResumoAcademicoController {
@@ -281,6 +308,62 @@ export class ResumoAcademicoController {
       }
       response.status(200).json({ ok: true, diagnosis })
     } catch {
+      sendProgressOperationError(response)
+    }
+  }
+
+  static async listScientificReviews(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    const paramsResult = ProjectParamsSchema.safeParse(request.params)
+    const queryResult = ScientificReviewListQuerySchema.safeParse(request.query)
+    if (!profileId) return sendUnauthorized(response)
+    if (!paramsResult.success || !queryResult.success) return sendValidationError(response)
+    try {
+      const reviews = await listOwnedScientificReviews(paramsResult.data.projectId, profileId, queryResult.data.diagnosisId)
+      if (!reviews) return sendProjectNotFound(response)
+      response.status(200).json({ ok: true, reviews })
+    } catch {
+      sendProgressOperationError(response)
+    }
+  }
+
+  static async createScientificReview(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    const paramsResult = z.object({ projectId: z.string().min(1).max(100), diagnosisId: z.string().min(1).max(120) }).strict().safeParse(request.params)
+    const bodyResult = ScientificReviewCreateSchema.safeParse(request.body)
+    if (!profileId) return sendUnauthorized(response)
+    if (!paramsResult.success || !bodyResult.success) return sendValidationError(response)
+    try {
+      const review = await createScientificReview(paramsResult.data.projectId, profileId, paramsResult.data.diagnosisId, bodyResult.data.findingIndex, bodyResult.data.operationId)
+      if (!review) return sendProjectNotFound(response)
+      response.status(201).json({ ok: true, review })
+    } catch (error) {
+      if (error instanceof ScientificReviewRevisionConflictError) return sendScientificReviewConflict(response, 'O diagnóstico não representa mais a revisão atual. Analise novamente antes de comentar.')
+      sendProgressOperationError(response)
+    }
+  }
+
+  static async decideScientificReview(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    const paramsResult = z.object({ projectId: z.string().min(1).max(100), reviewId: z.string().min(1).max(120) }).strict().safeParse(request.params)
+    const bodyResult = ScientificReviewDecisionSchema.safeParse(request.body)
+    if (!profileId) return sendUnauthorized(response)
+    if (!paramsResult.success || !bodyResult.success) return sendValidationError(response)
+    try {
+      const review = await decideScientificReview(
+        paramsResult.data.projectId,
+        profileId,
+        paramsResult.data.reviewId,
+        bodyResult.data.decision,
+        bodyResult.data.expectedRevision,
+        bodyResult.data.operationId,
+        bodyResult.data.decisionNote,
+      )
+      if (!review) return sendProjectNotFound(response)
+      response.status(200).json({ ok: true, review })
+    } catch (error) {
+      if (error instanceof ScientificReviewRevisionConflictError) return sendScientificReviewConflict(response, 'A revisão do diagnóstico mudou. Recarregue o projeto antes de decidir.')
+      if (error instanceof ScientificReviewDecisionConflictError) return sendScientificReviewConflict(response)
       sendProgressOperationError(response)
     }
   }

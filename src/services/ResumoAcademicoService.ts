@@ -72,6 +72,7 @@ const HISTORY_EVENT_ORDER: Record<ResumoAcademicoEventType, number> = {
   classificacao_cientifica_alterada: 5,
   resumo_consolidado: 6,
   restauracao: 7,
+  revisao_comentada_decidida: 8,
 }
 
 const MAX_SERIALIZABLE_TRANSACTION_ATTEMPTS = 3
