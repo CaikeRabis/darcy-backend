@@ -70,3 +70,32 @@ Antes de ampliar a funcionalidade, exigir:
 Resultados devem ser analisados por cenário e perfil, sem transformar uma média
 pequena em prova de eficácia científica. A aprovação humana será registrada
 separadamente de testes automatizados e de disponibilidade no Alpha.
+
+## Operacionalização F19 — preparação do piloto
+
+Como complemento deste protocolo, a F19 preparou um catálogo de 12 cenários
+sintéticos em `D04_CENARIOS_SINTETICOS_F19.json`, a ficha de avaliação em
+`F19_FICHA_AVALIACAO.md` e o roteiro de facilitação em `F19_ROTEIRO_SESSAO.md`.
+Os cenários cobrem coerência, lacunas, tensões metodológicas, extrapolação,
+informação insuficiente e abordagens qualitativas, quantitativas e
+interdisciplinares. As classificações preliminares são hipóteses de trabalho,
+não um padrão-ouro.
+
+O analisador local `scripts/analyze-d04-pilot-f19.mjs` aceita apenas avaliações
+estruturadas, valida escalas e campos controlados, rejeita chaves que possam
+conter dados pessoais ou segredos e não imprime comentários livres. A execução
+com a fixture `tests/fixtures/d04PilotF19.synthetic-evaluations.json` serve
+somente para testar o instrumento; ela não simula respostas humanas, não mede
+acurácia e não altera o estado de D04. Divergências e possíveis falsos
+positivos/negativos devem ser revisados por referência humana independente e
+adjudicados antes de qualquer conclusão científica.
+
+Comando local de análise:
+
+```text
+node scripts/analyze-d04-pilot-f19.mjs tests/fixtures/d04PilotF19.synthetic-evaluations.json
+```
+
+Nenhuma sessão com pesquisadores, recrutamento, coleta de dados reais ou
+chamada de IA foi realizada nesta etapa. Qualquer estudo formal deve definir
+consentimento, privacidade e eventual avaliação ética antes da coleta.

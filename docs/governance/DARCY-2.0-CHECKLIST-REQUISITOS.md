@@ -151,3 +151,19 @@ typechecks, build e `git diff --check` aprovados. O protocolo de validação
 humana foi preparado em `docs/scientific/PROTOCOLO_VALIDACAO_PESQUISADORES_D04.md`,
 mas nenhuma avaliação com pesquisadores foi executada. D04-R01 permanece
 `IMPLEMENTADO, NÃO HOMOLOGADO`; D06 segue homologado somente localmente.
+
+### Evidência F19 — 13/12/2026
+
+Foi preparado, sem coleta humana, um catálogo de 12 cenários sintéticos para
+D04, cobrindo coerência, objetivos desalinhados, incompatibilidade
+metodológica, resultados ausentes, extrapolação de conclusões, contexto
+insuficiente e abordagens qualitativas, quantitativas e interdisciplinares.
+Também foram preparados a ficha anônima, o roteiro de sessão e o analisador
+local determinístico, com uma fixture explicitamente marcada como
+`synthetic_test_fixture`. O analisador foi exercitado somente com dados
+fictícios; não houve recrutamento, respostas humanas, IA real ou acesso remoto.
+
+D04-R01 permanece `IMPLEMENTADO, NÃO HOMOLOGADO`; USR-R01 permanece
+`NÃO INICIADO`. Nenhuma acurácia ou eficácia científica é declarada. Uma futura
+coleta exige consentimento, eventual avaliação ética, referência humana
+independente e adjudicação de divergências antes de atualizar estes estados.

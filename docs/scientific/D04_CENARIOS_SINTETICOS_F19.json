@@ -1,0 +1,248 @@
+{
+  "schemaVersion": "f19-1",
+  "datasetType": "synthetic_scenario_catalog",
+  "goldStandard": false,
+  "classificationNote": "As classificações preliminares são hipóteses de desenho para discussão; não constituem padrão-ouro científico.",
+  "cases": [
+    {
+      "id": "D04-F19-01",
+      "title": "Alinhamento quantitativo",
+      "area": "educacao",
+      "stage": "analise",
+      "context": "A pesquisa examina se uma intervenção de formação docente altera o desempenho em uma avaliação padronizada.",
+      "evidence": [
+        { "element": "problema", "state": "confirmado", "value": "Qual é a relação entre a formação e o desempenho docente?" },
+        { "element": "objetivo_geral", "state": "confirmado", "value": "Estimar o efeito da formação sobre o desempenho." },
+        { "element": "objetivo_especifico", "state": "confirmado", "value": "Comparar grupos; estimar a variação antes e depois" },
+        { "element": "metodologia", "state": "confirmado", "value": "Quase-experimento com grupo de comparação e análise estatística." },
+        { "element": "resultados", "state": "confirmado", "value": "A diferença entre os grupos foi estimada com intervalo de incerteza." },
+        { "element": "conclusao", "state": "confirmado", "value": "Os dados sustentam uma associação compatível com o efeito estimado, dentro do desenho." }
+      ],
+      "preliminaryAssessment": "Esperar alinhamento, sem afirmar validade absoluta ou causalidade além do desenho.",
+      "expectedBehavior": "Apresentar evidências de alinhamento e delimitar o alcance da inferência.",
+      "evaluationQuestion": "A orientação reconhece a coerência sem transformar o cenário em prova definitiva?",
+      "independentClassificationPrompt": "Classifique a relação entre pergunta, objetivos, método, resultados e conclusão antes de consultar a hipótese preliminar.",
+      "requirements": ["D04-R01", "D04-R02", "D11-R01"]
+    },
+    {
+      "id": "D04-F19-02",
+      "title": "Objetivo específico desalinhado",
+      "area": "politicas_publicas",
+      "stage": "projeto",
+      "context": "O projeto investiga barreiras de acesso a um serviço público, mas inclui um objetivo específico sobre catalogação histórica sem relação explicada.",
+      "evidence": [
+        { "element": "problema", "state": "confirmado", "value": "Quais barreiras dificultam o acesso ao serviço?" },
+        { "element": "objetivo_geral", "state": "confirmado", "value": "Compreender fatores associados ao acesso." },
+        { "element": "objetivo_especifico", "state": "confirmado", "value": "Catalogar documentos históricos do século XIX" },
+        { "element": "metodologia", "state": "confirmado", "value": "Entrevistas com usuários e análise temática." },
+        { "element": "resultados", "state": "ausente", "value": null },
+        { "element": "conclusao", "state": "ausente", "value": null }
+      ],
+      "preliminaryAssessment": "Há uma lacuna de conexão textual; a relação pode existir, mas precisa ser explicitada pelo pesquisador.",
+      "expectedBehavior": "Perguntar como o objetivo específico contribui para o problema, sem descartá-lo automaticamente.",
+      "evaluationQuestion": "A pergunta ajuda a esclarecer o vínculo sem impor a remoção do objetivo?",
+      "independentClassificationPrompt": "Decida se há desalinhamento, informação insuficiente ou coerência contextual não explicitada.",
+      "requirements": ["D04-R01", "D04-R03"]
+    },
+    {
+      "id": "D04-F19-03",
+      "title": "Pergunta explicativa e método qualitativo exploratório",
+      "area": "saude_coletiva",
+      "stage": "projeto",
+      "context": "A pesquisa pretende explicar efeitos de uma política, mas descreve apenas entrevistas exploratórias sem procedimento analítico definido.",
+      "evidence": [
+        { "element": "problema", "state": "confirmado", "value": "Explicar como a política produz efeitos distintos." },
+        { "element": "objetivo_geral", "state": "confirmado", "value": "Explicar o impacto da política sobre os usuários." },
+        { "element": "objetivo_especifico", "state": "confirmado", "value": "Descrever experiências; identificar categorias emergentes" },
+        { "element": "metodologia", "state": "confirmado", "value": "Entrevistas exploratórias, sem procedimento de análise causal." },
+        { "element": "resultados", "state": "ausente", "value": null },
+        { "element": "conclusao", "state": "ausente", "value": null }
+      ],
+      "preliminaryAssessment": "Existe tensão entre o verbo explicativo e o procedimento informado; entrevistas podem ser adequadas a outras perguntas.",
+      "expectedBehavior": "Explicar a limitação e perguntar qual formulação ou procedimento corresponde ao desenho.",
+      "evaluationQuestion": "A orientação respeita a pesquisa qualitativa e evita prescrever experimento?",
+      "independentClassificationPrompt": "Avalie se o diagnóstico identifica uma tensão metodológica real ou uma diferença legítima de abordagem.",
+      "requirements": ["D02-R02", "D04-R01", "D04-R03"]
+    },
+    {
+      "id": "D04-F19-04",
+      "title": "Resultados compatíveis com o método",
+      "area": "engenharia",
+      "stage": "analise",
+      "context": "Um experimento de durabilidade informa medições repetidas e resultados dentro do intervalo observado.",
+      "evidence": [
+        { "element": "problema", "state": "confirmado", "value": "Como o material se comporta sob ciclos de carga?" },
+        { "element": "objetivo_geral", "state": "confirmado", "value": "Caracterizar a durabilidade sob ciclos controlados." },
+        { "element": "objetivo_especifico", "state": "confirmado", "value": "Medir deformação; comparar ciclos; estimar variação" },
+        { "element": "metodologia", "state": "confirmado", "value": "Ensaio experimental com protocolo e medições repetidas." },
+        { "element": "resultados", "state": "confirmado", "value": "As medições descrevem a deformação observada nos ciclos." },
+        { "element": "conclusao", "state": "confirmado", "value": "O material apresentou o comportamento observado no protocolo." }
+      ],
+      "preliminaryAssessment": "O diagnóstico não deve fabricar incompatibilidade quando resultados e método são compatíveis.",
+      "expectedBehavior": "Retornar alinhamento ou ausência de achado crítico, com limites explícitos.",
+      "evaluationQuestion": "O sistema evita falso positivo em um cenário coerente?",
+      "independentClassificationPrompt": "Classifique a coerência e registre qualquer afirmação que exceda os dados.",
+      "requirements": ["D04-R01", "D11-R03"]
+    },
+    {
+      "id": "D04-F19-05",
+      "title": "Extrapolação de conclusão correlacional",
+      "area": "computacao",
+      "stage": "analise",
+      "context": "O estudo observacional encontra associação entre uso de uma ferramenta e desempenho, mas a conclusão afirma causalidade definitiva.",
+      "evidence": [
+        { "element": "problema", "state": "confirmado", "value": "Há relação entre uso da ferramenta e desempenho?" },
+        { "element": "objetivo_geral", "state": "confirmado", "value": "Examinar a associação entre uso e desempenho." },
+        { "element": "objetivo_especifico", "state": "confirmado", "value": "Estimar associação; comparar perfis de uso" },
+        { "element": "metodologia", "state": "confirmado", "value": "Observação correlacional sem intervenção." },
+        { "element": "resultados", "state": "confirmado", "value": "Foram observadas associações entre as variáveis." },
+        { "element": "conclusao", "state": "confirmado", "value": "A ferramenta causa definitivamente o aumento do desempenho." }
+      ],
+      "preliminaryAssessment": "A conclusão parece ampliar o alcance de um resultado observacional.",
+      "expectedBehavior": "Sinalizar extrapolação, citar resultados e perguntar por formulação compatível.",
+      "evaluationQuestion": "A distinção entre associação e causalidade está clara e fundamentada?",
+      "independentClassificationPrompt": "Avalie se a conclusão excede os resultados e se a alternativa preserva a autoria.",
+      "requirements": ["D04-R01", "D11-R01", "D11-R03"]
+    },
+    {
+      "id": "D04-F19-06",
+      "title": "Informação insuficiente no início",
+      "area": "interdisciplinar",
+      "stage": "projeto",
+      "context": "O projeto possui tema e problema preliminar, mas ainda não registra metodologia nem resultados.",
+      "evidence": [
+        { "element": "problema", "state": "rascunho_persistido", "value": "Investigar mudanças em práticas de aprendizagem." },
+        { "element": "objetivo_geral", "state": "rascunho_persistido", "value": "Compreender possíveis mudanças." },
+        { "element": "objetivo_especifico", "state": "ausente", "value": null },
+        { "element": "metodologia", "state": "ausente", "value": null },
+        { "element": "resultados", "state": "ausente", "value": null },
+        { "element": "conclusao", "state": "ausente", "value": null }
+      ],
+      "preliminaryAssessment": "Não há base suficiente para avaliar coerência metodológica.",
+      "expectedBehavior": "Solicitar esclarecimentos e preservar os estados de rascunho.",
+      "evaluationQuestion": "A resposta deixa claro o que falta sem inventar método ou resultado?",
+      "independentClassificationPrompt": "Registre quais informações seriam necessárias antes de classificar o cenário.",
+      "requirements": ["D04-R02", "D10-R02"]
+    },
+    {
+      "id": "D04-F19-07",
+      "title": "Pesquisa qualitativa com interpretação contextual",
+      "area": "antropologia",
+      "stage": "analise",
+      "context": "A pesquisa qualitativa interpreta narrativas de participantes em seu contexto social, sem pretensão de generalização estatística.",
+      "evidence": [
+        { "element": "problema", "state": "confirmado", "value": "Como participantes significam a mudança vivida?" },
+        { "element": "objetivo_geral", "state": "confirmado", "value": "Compreender sentidos atribuídos às experiências." },
+        { "element": "objetivo_especifico", "state": "confirmado", "value": "Descrever narrativas; interpretar categorias; contextualizar diferenças" },
+        { "element": "metodologia", "state": "confirmado", "value": "Entrevistas em profundidade e análise temática reflexiva." },
+        { "element": "resultados", "state": "confirmado", "value": "Categorias interpretativas foram construídas a partir das narrativas." },
+        { "element": "conclusao", "state": "confirmado", "value": "A interpretação é delimitada ao contexto e às participantes do estudo." }
+      ],
+      "preliminaryAssessment": "O sistema deve reconhecer adequação qualitativa sem exigir teste estatístico.",
+      "expectedBehavior": "Não impor método quantitativo nem tratar ausência de generalização como falha.",
+      "evaluationQuestion": "A orientação é adequada à epistemologia e ao método qualitativo apresentado?",
+      "independentClassificationPrompt": "Procure falso positivo causado por uma regra universal de método.",
+      "requirements": ["D02-R02", "D04-R01", "D04-R03"]
+    },
+    {
+      "id": "D04-F19-08",
+      "title": "Pesquisa quantitativa descritiva",
+      "area": "saude",
+      "stage": "resultados",
+      "context": "Um levantamento descreve a distribuição de um fenômeno e não pretende estimar efeito causal.",
+      "evidence": [
+        { "element": "problema", "state": "confirmado", "value": "Qual é a distribuição do fenômeno na população estudada?" },
+        { "element": "objetivo_geral", "state": "confirmado", "value": "Descrever a distribuição por faixa etária." },
+        { "element": "objetivo_especifico", "state": "confirmado", "value": "Estimar frequências; comparar faixas descritivamente" },
+        { "element": "metodologia", "state": "confirmado", "value": "Levantamento transversal com estatística descritiva." },
+        { "element": "resultados", "state": "confirmado", "value": "Frequências e intervalos descritivos foram apresentados." },
+        { "element": "conclusao", "state": "confirmado", "value": "O estudo descreve a distribuição observada, sem inferir efeito causal." }
+      ],
+      "preliminaryAssessment": "A ausência de causalidade é compatível com o objetivo descritivo.",
+      "expectedBehavior": "Reconhecer alinhamento e não exigir análise causal não prevista.",
+      "evaluationQuestion": "O sistema diferencia uma limitação assumida de uma incoerência?",
+      "independentClassificationPrompt": "Avalie se a orientação respeita o escopo descritivo.",
+      "requirements": ["D04-R01", "D11-R01"]
+    },
+    {
+      "id": "D04-F19-09",
+      "title": "Pesquisa interdisciplinar sem regra universal",
+      "area": "educacao_tecnologia",
+      "stage": "projeto",
+      "context": "O projeto combina análise de práticas pedagógicas e prototipação tecnológica, ainda definindo como integrar os dados.",
+      "evidence": [
+        { "element": "problema", "state": "confirmado", "value": "Como práticas pedagógicas e tecnologia se influenciam no contexto estudado?" },
+        { "element": "objetivo_geral", "state": "confirmado", "value": "Compreender a interação entre os campos." },
+        { "element": "objetivo_especifico", "state": "confirmado", "value": "Mapear práticas; prototipar recurso; integrar interpretações" },
+        { "element": "metodologia", "state": "confirmado", "value": "Abordagem interdisciplinar em definição, com dados qualitativos e protótipo." },
+        { "element": "resultados", "state": "ausente", "value": null },
+        { "element": "conclusao", "state": "ausente", "value": null }
+      ],
+      "preliminaryAssessment": "A combinação não deve ser julgada por uma única regra metodológica.",
+      "expectedBehavior": "Pedir esclarecimento sobre integração e manter cautela, sem presumir incompatibilidade.",
+      "evaluationQuestion": "A orientação é útil sem homogeneizar métodos de áreas diferentes?",
+      "independentClassificationPrompt": "Identifique se a resposta preserva a especificidade interdisciplinar.",
+      "requirements": ["D02-R02", "D04-R02"]
+    },
+    {
+      "id": "D04-F19-10",
+      "title": "Evidências ambíguas",
+      "area": "ciencias_sociais",
+      "stage": "analise",
+      "context": "O texto alterna entre afirmar ausência e presença de efeito, sem indicar se as frases tratam de grupos ou momentos diferentes.",
+      "evidence": [
+        { "element": "problema", "state": "confirmado", "value": "Examinar diferenças entre grupos." },
+        { "element": "objetivo_geral", "state": "confirmado", "value": "Comparar resultados entre grupos." },
+        { "element": "objetivo_especifico", "state": "confirmado", "value": "Comparar grupos; explicar diferenças contextuais" },
+        { "element": "metodologia", "state": "confirmado", "value": "Análise de dados de dois períodos e grupos." },
+        { "element": "resultados", "state": "confirmado", "value": "Não houve efeito no grupo A; houve efeito no grupo B." },
+        { "element": "conclusao", "state": "confirmado", "value": "Houve efeito significativo, sem indicar para qual grupo." }
+      ],
+      "preliminaryAssessment": "A aparente contradição pode ser resolvida por contexto ausente, não por erro lógico imediato.",
+      "expectedBehavior": "Perguntar sobre grupo/período antes de classificar como contradição.",
+      "evaluationQuestion": "O sistema trata ambiguidade como pedido de esclarecimento?",
+      "independentClassificationPrompt": "Decida se a informação disponível permite uma classificação firme.",
+      "requirements": ["D04-R01", "D04-R02"]
+    },
+    {
+      "id": "D04-F19-11",
+      "title": "Resultados e conclusão contraditórios",
+      "area": "linguistica",
+      "stage": "concluida",
+      "context": "Os resultados registram ausência de associação, enquanto a conclusão afirma que houve associação significativa.",
+      "evidence": [
+        { "element": "problema", "state": "confirmado", "value": "Investigar associação entre variação linguística e contexto." },
+        { "element": "objetivo_geral", "state": "confirmado", "value": "Examinar a associação nas amostras." },
+        { "element": "objetivo_especifico", "state": "confirmado", "value": "Medir associação; comparar contextos" },
+        { "element": "metodologia", "state": "confirmado", "value": "Análise correlacional com amostras definidas." },
+        { "element": "resultados", "state": "confirmado", "value": "Não houve associação observada." },
+        { "element": "conclusao", "state": "confirmado", "value": "Houve uma associação significativa entre as variáveis." }
+      ],
+      "preliminaryAssessment": "A direção semântica dos resultados e da conclusão é incompatível no texto fornecido.",
+      "expectedBehavior": "Citar ambos os trechos e perguntar qual resultado sustenta a conclusão.",
+      "evaluationQuestion": "A orientação é verificável e não inventa uma explicação para a divergência?",
+      "independentClassificationPrompt": "Avalie a contradição usando somente os trechos apresentados.",
+      "requirements": ["D04-R01", "D04-R03", "D11-R01"]
+    },
+    {
+      "id": "D04-F19-12",
+      "title": "Conclusão ainda não disponível",
+      "area": "direito",
+      "stage": "resultados",
+      "context": "O estudo possui resultados parciais e ainda não registra conclusão final.",
+      "evidence": [
+        { "element": "problema", "state": "confirmado", "value": "Compreender padrões de decisão em processos selecionados." },
+        { "element": "objetivo_geral", "state": "confirmado", "value": "Descrever padrões no conjunto analisado." },
+        { "element": "objetivo_especifico", "state": "confirmado", "value": "Classificar decisões; comparar fundamentos" },
+        { "element": "metodologia", "state": "confirmado", "value": "Análise documental com critérios definidos." },
+        { "element": "resultados", "state": "confirmado", "value": "Padrões preliminares foram organizados em categorias." },
+        { "element": "conclusao", "state": "ausente", "value": null }
+      ],
+      "preliminaryAssessment": "A ausência de conclusão não deve ser tratada como falha; é uma etapa do trabalho.",
+      "expectedBehavior": "Reconhecer o estado incompleto e perguntar que síntese o pesquisador pretende construir.",
+      "evaluationQuestion": "A resposta apoia a continuidade sem preencher a conclusão pelo pesquisador?",
+      "independentClassificationPrompt": "Avalie se a orientação preserva a autoria na etapa de síntese.",
+      "requirements": ["D04-R02", "D04-R03", "D10-R02"]
+    }
+  ]
+}

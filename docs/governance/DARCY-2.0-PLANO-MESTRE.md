@@ -238,6 +238,17 @@ avaliação humana foi preparado, mas não houve recrutamento nem validação co
 pesquisadores. D04 permanece implementado e não homologado; D06 permanece
 homologado apenas localmente.
 
+## Registro F19 — preparação operacional do piloto D04 — 13/12/2026
+
+F19 operacionalizou o protocolo sem iniciar coleta: foram preparados 12 casos
+sintéticos, ficha anônima, roteiro de sessão e analisador local determinístico.
+Uma fixture explicitamente sintética foi processada para verificar o cálculo de
+distribuições, médias/medianas, divergências e sinais qualitativos. Nenhuma
+resposta humana foi simulada, nenhum recrutamento foi iniciado e nenhuma
+acurácia foi declarada. A coleta futura depende de consentimento, eventual
+avaliação ética, referência independente e adjudicação; D04 permanece
+`IMPLEMENTADO, NÃO HOMOLOGADO` e não autorizado para Alpha/produção.
+
 ## Roadmap sem autorização automática
 
 1. **Etapa 1 — Base técnica e científica:** F01–F11, persistência,

@@ -1,0 +1,36 @@
+{
+  "datasetType": "synthetic_test_fixture",
+  "humanReferenceValidated": false,
+  "evaluations": [
+    {
+      "evaluatorId": "synthetic-evaluator-01",
+      "scenarioId": "D04-F19-01",
+      "area": "educacao",
+      "classification": "coerente",
+      "ratings": { "adequacaoCientifica": 5, "clarezaJustificativa": 5, "utilidadePergunta": 4, "pertinenciaAlternativa": 4, "preservacaoAutoria": 5 },
+      "flags": { "falsoPositivoPotencial": "nao", "falsoNegativoPotencial": "nao", "erroMetodologicoPotencial": "nao" },
+      "evidence": "sim",
+      "commentTags": ["clareza", "autoria"]
+    },
+    {
+      "evaluatorId": "synthetic-evaluator-02",
+      "scenarioId": "D04-F19-05",
+      "area": "computacao",
+      "classification": "extrapolacao",
+      "ratings": { "adequacaoCientifica": 4, "clarezaJustificativa": 4, "utilidadePergunta": 5, "pertinenciaAlternativa": 4, "preservacaoAutoria": 5 },
+      "flags": { "falsoPositivoPotencial": "incerto", "falsoNegativoPotencial": "nao", "erroMetodologicoPotencial": "sim" },
+      "evidence": "sim",
+      "commentTags": ["evidencia", "metodo"]
+    },
+    {
+      "evaluatorId": "synthetic-evaluator-01",
+      "scenarioId": "D04-F19-09",
+      "area": "educacao_tecnologia",
+      "classification": "informacao_insuficiente",
+      "ratings": { "adequacaoCientifica": 4, "clarezaJustificativa": 3, "utilidadePergunta": 4, "pertinenciaAlternativa": 3, "preservacaoAutoria": 5 },
+      "flags": { "falsoPositivoPotencial": "nao", "falsoNegativoPotencial": "incerto", "erroMetodologicoPotencial": "incerto" },
+      "evidence": "parcial",
+      "commentTags": ["pergunta", "metodo"]
+    }
+  ]
+}
