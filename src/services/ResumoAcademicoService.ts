@@ -190,6 +190,8 @@ export const ResumoScientificContextSnapshotSchema = z.object({
   generalObjective: ResumoScientificContextTextFieldSchema,
   specificObjectives: ResumoScientificContextSpecificObjectivesSchema,
   methodology: ResumoScientificContextMethodologySchema,
+  researchResults: ResumoScientificContextTextFieldSchema,
+  conclusion: ResumoScientificContextTextFieldSchema,
   scientificClassification: ResumoScientificContextClassificationSchema,
   researchStage: ResumoScientificContextResearchStageSchema,
   authorialDecisions: z.array(DecisaoAutoralSchema).max(1),
@@ -565,6 +567,19 @@ function methodologyField(
   }
 }
 
+function contextualSectionTextField(
+  section: ResumoAcademicoState['resultados'],
+  answerPattern: RegExp,
+  isConfirmed: boolean,
+): ResumoScientificContextSnapshot['researchResults'] {
+  const answerText = Object.entries(section.respostas_usuario)
+    .filter(([questionId]) => answerPattern.test(questionId))
+    .map(([, value]) => value.trim())
+    .filter(Boolean)
+    .join('\n')
+  return scientificTextField(section.texto_sugerido.trim() || answerText, isConfirmed)
+}
+
 function emptyScientificContextSnapshot(
   projectId: string,
   revision: number,
@@ -582,6 +597,8 @@ function emptyScientificContextSnapshot(
     generalObjective: { state, origin, value: null },
     specificObjectives: { state, origin, values: [] },
     methodology: { state, origin, items: [] },
+    researchResults: { state, origin, value: null },
+    conclusion: { state, origin, value: null },
     scientificClassification: { state, origin, value: null },
     researchStage: { state, origin, value: null },
     authorialDecisions: [],
@@ -601,7 +618,11 @@ async function findVerifiedSectionConfirmations(
     const version = await prisma.resumoAcademicoTextVersion.findFirst({
       where: {
         projectId,
-        progressRevision: revision,
+        // Uma aprovação permanece válida enquanto o conteúdo aprovado não
+        // mudou. Revisões posteriores podem refletir autosaves de outras
+        // seções; exigir igualdade aqui faria essas confirmações desaparecerem
+        // artificialmente do contexto científico.
+        progressRevision: { lte: revision },
         scopeKey: `secao.${section}`,
         section,
         origin: ResumoAcademicoTextOrigin.pesquisador,
@@ -671,6 +692,15 @@ async function createResumoScientificContextSnapshot(
     methodology: methodologyField(
       progress.metodologia.respostas_usuario,
       verifiedSectionConfirmations.has('metodologia'),
+    ),
+    researchResults: contextualSectionTextField(
+      progress.resultados,
+      /resultado|achado|evid[eê]ncia/i,
+      verifiedSectionConfirmations.has('resultados'),
+    ),
+    conclusion: scientificTextField(
+      progress.resultados.respostas_usuario.conclusao,
+      verifiedSectionConfirmations.has('resultados'),
     ),
     scientificClassification: classification
       ? {

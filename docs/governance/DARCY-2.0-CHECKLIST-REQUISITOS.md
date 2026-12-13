@@ -21,15 +21,15 @@ objetivo inteiro.
 | D03-R01 | Integrações Lattes/ORCID exigem consentimento e não tratam metadado como autorização. | Contrato, threat model e teste de consentimento. | NÃO INICIADO |
 | D03-R02 | Exportação PDF reproduz apenas dados autorizados e identifica versão do documento. | Teste de exportação e inspeção do artefato. | EM DESENVOLVIMENTO |
 | D03-R03 | Proveniência de dados externos é preservada e revogável. | Modelo de origem, auditoria e teste de revogação. | NÃO VERIFICADO |
-| D04-R01 | Sistema identifica incoerência entre problema, objetivo, método e resultado com justificativa contextual. | Diagnóstico persistente, schema e testes científicos. | IMPLEMENTADO, NÃO HOMOLOGADO |
+| D04-R01 | Sistema identifica incoerência entre problema, objetivo, método e resultado com justificativa contextual. | Diagnóstico persistente, schema e testes científicos A–G determinísticos; ainda sem validação humana. | IMPLEMENTADO, NÃO HOMOLOGADO |
 | D04-R02 | Diagnóstico distingue confirmado, rascunho, ausente e inválido. | `ResumoScientificContextSnapshot` e testes unitários. | HOMOLOGADO LOCALMENTE |
 | D04-R03 | Diagnóstico não altera texto/progresso sem comando autoral explícito. | Teste transacional e E2E de aprovação. | IMPLEMENTADO, NÃO HOMOLOGADO |
 | D05-R01 | Sugestão de referência inclui contexto e não é apresentada como fonte verificada sem evidência. | Contrato de resposta e teste de proveniência. | EM DESENVOLVIMENTO |
 | D05-R02 | Regras de gênero/instituição/periódico são configuráveis e versionadas. | Modelo de configuração e testes por gênero. | NÃO INICIADO |
 | D05-R03 | DOI/link só é exibido após validação de fonte ou é claramente marcado como sugestão. | Integração de fonte e teste negativo. | NÃO INICIADO |
-| D06-R01 | Usuário pode comentar trecho localizado sem alterar o texto automaticamente. | `ScientificReviewService`, card do diagnóstico, testes F13 e criação/consulta sintética F14; âncora só é usada quando há evidência textual. | IMPLEMENTADO, NÃO HOMOLOGADO |
-| D06-R02 | Aceite/rejeição registra autor, data, versão e decisão. | Modelo/migrations de revisão, evento `revisao_comentada_decidida`, testes F13 e aceite/rejeição PostgreSQL F14; interface visual ainda pendente. | IMPLEMENTADO, NÃO HOMOLOGADO |
-| D06-R03 | Comentários respeitam ownership e não expõem texto de outro projeto. | Ownership no serviço/controlador, testes F13 e verificação A/B no sandbox F14. | IMPLEMENTADO, NÃO HOMOLOGADO |
+| D06-R01 | Usuário pode comentar trecho localizado sem alterar o texto automaticamente. | `ScientificReviewService`, card do diagnóstico, testes F13–F15 e Playwright F17 de orientação/rejeição; texto permaneceu inalterado. | HOMOLOGADO LOCALMENTE |
+| D06-R02 | Aceite/rejeição registra autor, data, versão e decisão. | Modelo/migrations, evento `revisao_comentada_decidida`, PostgreSQL F14/F15 e Playwright F17 com rejeição, recarga e decisão persistida. | HOMOLOGADO LOCALMENTE |
+| D06-R03 | Comentários respeitam ownership e não expõem texto de outro projeto. | Ownership no serviço/controlador, testes F13–F15, HTTP 404 A/B e Playwright F17 com isolamento visual. | HOMOLOGADO LOCALMENTE |
 | D07-R01 | Painel apresenta lacunas e etapas derivadas de dados persistidos. | Modelo de indicadores e teste de cálculo. | NÃO INICIADO |
 | D07-R02 | Cada indicador mostra critério, fonte e limitação. | Contrato de métricas e inspeção visual. | NÃO INICIADO |
 | D07-R03 | Painel não transforma métrica demonstrativa em resultado científico. | Teste de rotulagem e revisão humana. | NÃO INICIADO |
@@ -91,3 +91,63 @@ Playwright visual desktop/mobile não foi executado por ausência de Auth e
 transportes sintéticos locais isolados; testes de API, componente e contrato
 permanecem evidência offline. D06-R01/R02/R03 continuam `IMPLEMENTADO, NÃO
 HOMOLOGADO` até a validação visual e com pesquisadores.
+
+### Evidência F15 — 12/12/2026
+
+A stack local descartável da F15 utilizou PostgreSQL em loopback, Auth sintético
+e provider científico fake. O runner protegido comprovou revisão inicial,
+autosave, aprovação, diagnóstico, criação e deduplicação de revisão, aceite
+idempotente, ownership A/B (404), conflito de revisão obsoleta (409), histórico
+sem duplicação e cleanup autenticado (DELETE 204 seguido de GET 404). Os nove
+históricos de migration foram aplicados somente no banco local descartável.
+
+O Playwright visual não foi executado porque a infraestrutura existente do
+frontend está vinculada à identidade R1 e não pode ser reutilizada com a stack
+F15 sem alterar guardas/transportes. Assim, estados vazio/erro, teclado,
+mobile e fluxo visual com pesquisadores continuam pendentes; os requisitos
+D06 permanecem `IMPLEMENTADO, NÃO HOMOLOGADO`.
+
+### Evidência F16 — 12/12/2026
+
+O frontend real foi executado contra a stack F15 local parametrizada, com Auth
+sintético, PostgreSQL descartável, provider fake e API em loopback. O launcher
+validou a identidade local antes da autenticação. O spec de diagnóstico/revisão
+executou **2/2 testes**: autenticação A e jornada visual com criação/aceite de
+revisão, recarga, histórico persistido, loading/erro, desktop/mobile, foco de
+teclado e ausência de overflow. A rejeição visual e o acesso visual da conta B
+não foram executados; ownership B, conflito 409 e idempotência permanecem
+comprovados pela integração HTTP F15. D06 não é marcado como concluído
+integralmente.
+
+### Evidência F17 — 12/12/2026
+
+O provider fake determinístico cobriu cenários incoerente, coerente,
+interdisciplinar e informação insuficiente em 12 testes unitários, sem rede ou
+credenciais. O ajuste de snapshot preserva aprovações formais em revisões
+posteriores somente quando o conteúdo permanece idêntico, com teste de
+regressão e preservação da rejeição de autosave posterior.
+
+O Playwright local executou **5/5 testes**: autenticação A, histórico F16,
+rejeição visual com recarga e decisão persistida, isolamento visual da conta B
+(HTTP 404) e estado vazio. Os projetos sintéticos foram limpos com DELETE 204
+e GET 404. A evidência é exclusivamente local, em loopback e PostgreSQL
+descartável; D04-R01 permanece um incremento parcial e D06-R01/R02/R03 ficam
+homologados localmente, sem validação com pesquisadores ou autorização para
+Alpha/produção.
+
+### Evidência F18 — 13/12/2026
+
+O contrato científico foi ampliado sem nova arquitetura: o diagnóstico fake
+determinístico agora distingue alinhamento, lacuna, tensão, contradição,
+extrapolação e informação insuficiente quando há evidência correspondente.
+Foram cobertos objetivos específicos desalinhados, limitação correlacional,
+resultados ausentes, extrapolação de conclusão, dados contraditórios e
+contexto interdisciplinar. A persistência, revisão, ownership e decisão autoral
+existentes permanecem inalterados; o texto não é substituído automaticamente.
+
+Os testes backend totalizaram 420/420 e os testes frontend permaneceram 121/121,
+incluindo os cenários direcionados de snapshot (15) e provider fake (19), com
+typechecks, build e `git diff --check` aprovados. O protocolo de validação
+humana foi preparado em `docs/scientific/PROTOCOLO_VALIDACAO_PESQUISADORES_D04.md`,
+mas nenhuma avaliação com pesquisadores foi executada. D04-R01 permanece
+`IMPLEMENTADO, NÃO HOMOLOGADO`; D06 segue homologado somente localmente.

@@ -17,6 +17,8 @@ function snapshot(overrides: Record<string, unknown> = {}) {
     generalObjective: { state: 'confirmado', origin: 'resposta_usuario_persistida', value: 'Analisar o problema' },
     specificObjectives: { state: 'ausente', origin: 'nenhuma', values: [] },
     methodology: { state: 'confirmado', origin: 'resposta_usuario_persistida', items: [{ questionId: 'abordagem', value: 'Entrevistas' }] },
+    researchResults: { state: 'ausente', origin: 'nenhuma', value: null },
+    conclusion: { state: 'ausente', origin: 'nenhuma', value: null },
     scientificClassification: { state: 'ausente', origin: 'nenhuma', value: null },
     researchStage: { state: 'ausente', origin: 'nenhuma', value: null },
     authorialDecisions: [],
@@ -150,7 +152,7 @@ describe('ScientificDiagnosisService', () => {
     await expect(new ScientificDiagnosisService(generator(response)).diagnose('p', 'u', 3, 'resumo')).resolves.toEqual({ status: 'invalid_provider_response' })
   })
 
-  it.each(['alinhamento', 'tensao', 'contradicao'] as const)('aceita a categoria científica %s sem notas arbitrárias', async (category) => {
+  it.each(['alinhamento', 'lacuna', 'tensao', 'contradicao', 'extrapolacao'] as const)('aceita a categoria científica %s sem notas arbitrárias', async (category) => {
     getSnapshot.mockResolvedValueOnce({ status: 'found', snapshot: snapshot() }).mockResolvedValueOnce({ status: 'found', snapshot: snapshot() })
     const response = JSON.stringify({ findings: [{ category, elements: ['problema', 'objetivo_geral'], evidenceIds: ['problema', 'objetivo_geral'], explanation: 'Observação fundamentada.', guidingQuestion: 'Que evidência adicional é necessária?' }] })
     const result = await new ScientificDiagnosisService(generator(response)).diagnose('p', 'u', 3, 'resumo')

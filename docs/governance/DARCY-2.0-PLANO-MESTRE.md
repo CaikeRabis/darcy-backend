@@ -41,7 +41,7 @@ necessária não está disponível. CI verde não prova publicação ou homologa
 | D03 | Orientador, Lattes, ORCID e PDF | EM DESENVOLVIMENTO | Exportação PDF frontend existente | Integrações Lattes/ORCID, consentimento e proveniência |
 | D04 | Coerência científica | IMPLEMENTADO, NÃO HOMOLOGADO | Diagnóstico científico persistente e contexto autenticado | Homologação metodológica e critérios de qualidade |
 | D05 | Referências e normas contextuais | EM DESENVOLVIMENTO | Quick action de referências e instruções de formato | Fontes verificáveis, DOI e regras por gênero |
-| D06 | Revisão comentada | IMPLEMENTADO, NÃO HOMOLOGADO | `ScientificReviewService`, rotas autenticadas, card do diagnóstico, testes F13 e integração PostgreSQL sintética F14 | Homologação visual completa, acessibilidade e revisão com pesquisadores |
+| D06 | Revisão comentada | IMPLEMENTADO, NÃO HOMOLOGADO | `ScientificReviewService`, rotas autenticadas, card do diagnóstico, testes F13, integração PostgreSQL sintética F14 e integração HTTP F15 | Homologação visual completa, acessibilidade e revisão com pesquisadores |
 | D07 | DARCY Insight | NÃO INICIADO | Nenhum painel fundamentado localizado | Indicadores científicos com evidência rastreável |
 | D08 | Artigos relacionados | NÃO INICIADO | Apenas sugestões textuais de referências | Busca real, DOI, links e relevância verificável |
 | D09 | Registro autoral | HOMOLOGADO LOCALMENTE | Histórico, versões, restauração e concorrência PostgreSQL | Homologação visual completa e ativação Alpha |
@@ -156,6 +156,87 @@ evidência offline; o Playwright visual completo não foi executado porque o
 ambiente local disponível não fornece Auth/transportes sintéticos isolados
 para o frontend. Portanto D06 permanece implementado, mas não homologado
 integralmente. Não houve IA real, acesso remoto ou alteração em Alpha/E2E.
+
+## Registro F15 — integração HTTP e infraestrutura sintética reutilizável
+
+Foi preparada uma infraestrutura local descartável para a F15, com PostgreSQL
+em loopback, Auth sintético e provider científico fake. O runner
+`scripts/run-scientific-review-f15-e2e.cjs` exige os guards da stack local,
+confirma a identidade sintética e nunca aceita URLs remotas. A execução
+comprovou autosave, aprovação de seção, diagnóstico fake, criação e
+deduplicação de revisão comentada, aceite idempotente, ownership A/B, conflito
+409 por revisão obsoleta, histórico e limpeza autenticada 204/404.
+
+O Playwright visual desktop/mobile não foi executado: os helpers atuais do
+frontend aceitam apenas a identidade fixa da stack R1 e não há transporte/Auth
+sintéticos compatíveis com a stack F15. A evidência HTTP é local e não equivale
+à homologação visual; D06 permanece `IMPLEMENTADO, NÃO HOMOLOGADO`. Não houve
+IA real, acesso remoto, migration remota ou alteração em Alpha/E2E.
+
+## Registro F16 — homologação visual D06 em stack local reproduzível
+
+A infraestrutura F15 foi parametrizada para o frontend sem remover os guards:
+R1 permanece explicitamente allowlisted e a F15 exige identidade local,
+loopback, backend local e Auth sintético. O launcher passou a aceitar um perfil
+temporário fora do repositório, sem alterar `.env.e2e.local`.
+
+O Playwright executou a autenticação A e a jornada de diagnóstico/revisão com
+2/2 testes aprovados. Foram comprovados criação de observação, aceite HTTP 200,
+persistência após recarga, histórico visual, estados de carregamento/erro,
+viewport desktop/mobile, foco por teclado e ausência de overflow. O teste
+também confirmou que o texto permaneceu inalterado. A criação/aceite de
+decisões foi exercitada pela API real da stack local; ownership B e conflito
+409 permanecem evidência HTTP da F15, não uma asserção visual desta rodada.
+
+Foi corrigido um defeito de compatibilidade no parser frontend: o tipo
+`revisao_comentada_decidida` já existia no contrato TypeScript, mas era rejeitado
+na validação runtime do histórico. Não houve IA real, acesso remoto ou alteração
+em Alpha/R1 persistente. D06 continua `IMPLEMENTADO, NÃO HOMOLOGADO` até a
+validação completa com conta B visual, rejeição visual e pesquisadores.
+
+## Registro F17 — fechamento pontual de D06 e incremento determinístico de D04
+
+O provider científico fake recebeu regras determinísticas para um primeiro
+incremento de coerência metodológica: identifica a incompatibilidade entre uma
+pergunta explicativa e uma metodologia exploratória sem procedimento causal,
+reconhece o cenário coerente com regressão/análise causal e não generaliza um
+método em contexto interdisciplinar sem evidência suficiente. Contextos
+incompletos continuam produzindo `informacao_insuficiente`; não há IA real,
+inferência de resultados ou alteração automática do texto.
+
+Foi ajustada a leitura do snapshot para manter uma aprovação formal válida em
+revisões posteriores quando o texto aprovado permanece idêntico. A consulta
+continua exigindo ownership, evento de aprovação e versão textual vinculada;
+uma edição posterior do conteúdo não é promovida a confirmação.
+
+Na stack local F15 parametrizada, o Playwright executou **5/5 testes** (setup de
+autenticação A, jornada F16 de histórico, rejeição com recarga e consulta da
+decisão persistida, isolamento visual A/B com HTTP 404 e estado vazio). Cada
+projeto sintético foi excluído com DELETE 204 e verificado por GET 404. O
+backend usou PostgreSQL descartável em loopback, Auth fake e provider fake; não
+houve acesso remoto, migration remota ou chamada real de IA. D06 passa a
+`HOMOLOGADO LOCALMENTE` para os cenários técnicos cobertos, permanecendo sem
+validação com pesquisadores e sem autorização de ativação em Alpha. D04 é um
+incremento vertical, não conclusão do requisito completo.
+
+## Registro F18 — ampliação determinística da coerência científica — 13/12/2026
+
+F18 ampliou o mesmo contrato de diagnóstico, sem criar uma arquitetura paralela.
+O snapshot agora pode transportar objetivos específicos, resultados e conclusão
+quando esses dados estão explicitamente persistidos. O provider fake cobre,
+com heurísticas determinísticas e rastreáveis, alinhamento, lacuna, tensão,
+contradição, extrapolação e informação insuficiente. Os cenários incluem
+objetivos específicos desalinhados, limitação correlacional, resultados
+ausentes, conclusão além das evidências, dados contraditórios e abordagens
+qualitativas/interdisciplinares sem regra universal.
+
+O texto nunca é alterado automaticamente; revisão, ownership, decisão autoral,
+histórico e controle de revisão continuam sendo os mecanismos existentes. Os
+testes backend passaram em 420/420 e o frontend em 121/121, incluindo 15 testes
+de snapshot e 19 do provider fake. O protocolo para
+avaliação humana foi preparado, mas não houve recrutamento nem validação com
+pesquisadores. D04 permanece implementado e não homologado; D06 permanece
+homologado apenas localmente.
 
 ## Roadmap sem autorização automática
 

@@ -233,7 +233,7 @@ describe('getOwnedResumoScientificContextSnapshot', () => {
     expect(textVersionFindFirst).toHaveBeenCalledWith(expect.objectContaining({
       where: expect.objectContaining({
         scopeKey: 'secao.contexto',
-        progressRevision: 8,
+        progressRevision: { lte: 8 },
         sourceEventId: { not: null },
       }),
     }))
@@ -253,6 +253,80 @@ describe('getOwnedResumoScientificContextSnapshot', () => {
     expect(result?.status).toBe('found')
     if (result?.status === 'found') {
       expect(result.snapshot.researchProblem.state).toBe('rascunho_persistido')
+    }
+  })
+
+  it('preserva confirmação formal em revisão posterior quando o texto aprovado permanece igual', async () => {
+    const persisted = progress()
+    persisted.contexto.status = 'aprovado'
+    persisted.contexto.texto_sugerido = 'Texto aprovado explicitamente.'
+    persisted.contexto.respostas_usuario.problema_central = 'Problema persistido.'
+    findFirst.mockResolvedValue({ id: 'project-do-perfil' })
+    findUnique.mockResolvedValue({ progress: persisted, revision: 9 })
+    textVersionFindFirst.mockImplementation(({ where }: { where: { progressRevision?: { lte?: number } } }) => (
+      where.progressRevision?.lte === 9 ? { id: 'version-approval' } : null
+    ))
+
+    const result = await getOwnedResumoScientificContextSnapshot('project-do-perfil', 'perfil-atual', 9)
+    expect(result).toEqual(expect.objectContaining({ status: 'found' }))
+    if (result?.status === 'found') {
+      expect(result.snapshot.researchProblem).toEqual({
+        state: 'confirmado',
+        origin: 'resposta_usuario_persistida',
+        value: 'Problema persistido.',
+      })
+    }
+  })
+
+  it('transporta resultados e conclusão persistidos sem promover rascunho a confirmação', async () => {
+    const persisted = progress()
+    persisted.resultados = {
+      ...persisted.resultados,
+      status: 'em_revisao',
+      respostas_usuario: {
+        achados_principais: 'Foram observadas associações preliminares.',
+        conclusao: 'O resultado ainda exige interpretação.',
+      },
+    }
+    findFirst.mockResolvedValue({ id: 'project-do-perfil' })
+    findUnique.mockResolvedValue({ progress: persisted, revision: 10 })
+
+    const result = await getOwnedResumoScientificContextSnapshot('project-do-perfil', 'perfil-atual')
+    expect(result).toEqual(expect.objectContaining({ status: 'found' }))
+    if (result?.status === 'found') {
+      expect(result.snapshot.researchResults).toEqual({
+        state: 'rascunho_persistido',
+        origin: 'resposta_usuario_persistida',
+        value: 'Foram observadas associações preliminares.',
+      })
+      expect(result.snapshot.conclusion).toEqual({
+        state: 'rascunho_persistido',
+        origin: 'resposta_usuario_persistida',
+        value: 'O resultado ainda exige interpretação.',
+      })
+    }
+  })
+
+  it('só marca resultados e conclusão como confirmados após versão textual do marco', async () => {
+    const persisted = progress()
+    persisted.resultados = {
+      ...persisted.resultados,
+      status: 'aprovado',
+      respostas_usuario: {
+        achados_principais: 'Resultado confirmado.',
+        conclusao: 'Conclusão delimitada ao resultado.',
+      },
+      texto_sugerido: 'Resultado confirmado. Conclusão delimitada ao resultado.',
+    }
+    findFirst.mockResolvedValue({ id: 'project-do-perfil' })
+    findUnique.mockResolvedValue({ progress: persisted, revision: 11 })
+    textVersionFindFirst.mockResolvedValue({ id: 'version-results' })
+
+    const result = await getOwnedResumoScientificContextSnapshot('project-do-perfil', 'perfil-atual')
+    expect(result).toEqual(expect.objectContaining({ status: 'found' }))
+    if (result?.status === 'found') {
+      expect(result.snapshot.researchResults.state).toBe('confirmado')
+      expect(result.snapshot.conclusion.state).toBe('confirmado')
     }
   })
 

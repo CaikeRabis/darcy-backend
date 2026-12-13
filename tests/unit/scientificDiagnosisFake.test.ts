@@ -62,6 +62,114 @@ describe('provider científico fake', () => {
     if (result.ok) expect(ScientificDiagnosisProviderResponseSchema.safeParse(JSON.parse(result.data)).success).toBe(true)
   })
 
+  it('identifica incoerência metodológica concreta sem impor uma solução', async () => {
+    const result = await new ScientificDiagnosisFakeGenerator().generate(fakeRequest([
+      { evidenceId: 'problema', state: 'confirmado', value: 'Investigar relações explicativas entre X e Y.' },
+      { evidenceId: 'objetivo_geral', state: 'confirmado', value: 'Explicar o impacto de X sobre Y.' },
+      { evidenceId: 'metodologia', state: 'confirmado', value: 'Entrevistas exploratórias, sem procedimento de análise causal.' },
+    ].map((entry) => JSON.stringify(entry)).join('\n')))
+    expect(result).toMatchObject({ ok: true })
+    if (result.ok) expect(JSON.parse(result.data).findings[0]).toMatchObject({ category: 'contradicao', evidenceIds: ['problema', 'objetivo_geral', 'metodologia'] })
+  })
+
+  it('reconhece cenário coerente sem fabricar inconsistência', async () => {
+    const result = await new ScientificDiagnosisFakeGenerator().generate(fakeRequest([
+      { evidenceId: 'problema', state: 'confirmado', value: 'Investigar relações explicativas entre X e Y.' },
+      { evidenceId: 'objetivo_geral', state: 'confirmado', value: 'Explicar o impacto de X sobre Y.' },
+      { evidenceId: 'metodologia', state: 'confirmado', value: 'Regressão estatística com análise causal.' },
+    ].map((entry) => JSON.stringify(entry)).join('\n')))
+    expect(result).toMatchObject({ ok: true })
+    if (result.ok) expect(JSON.parse(result.data).findings[0]).toMatchObject({ category: 'alinhamento' })
+  })
+
+  it('solicita esclarecimento quando a metodologia está ausente', async () => {
+    const result = await new ScientificDiagnosisFakeGenerator().generate(fakeRequest([
+      { evidenceId: 'problema', state: 'confirmado', value: 'Investigar relações explicativas entre X e Y.' },
+      { evidenceId: 'objetivo_geral', state: 'confirmado', value: 'Explicar o impacto de X sobre Y.' },
+      { evidenceId: 'metodologia', state: 'ausente', value: null },
+    ].map((entry) => JSON.stringify(entry)).join('\n')))
+    expect(result).toMatchObject({ ok: true })
+    if (result.ok) expect(JSON.parse(result.data).findings[0]).toMatchObject({ category: 'informacao_insuficiente', evidenceIds: ['metodologia'] })
+  })
+
+  it('não generaliza método em contexto interdisciplinar sem evidência suficiente', async () => {
+    const result = await new ScientificDiagnosisFakeGenerator().generate(fakeRequest([
+      { evidenceId: 'problema', state: 'confirmado', value: 'Pesquisa interdisciplinar sobre educação e saúde.' },
+      { evidenceId: 'objetivo_geral', state: 'confirmado', value: 'Compreender relações entre os campos.' },
+      { evidenceId: 'metodologia', state: 'confirmado', value: 'Abordagem interdisciplinar em definição.' },
+    ].map((entry) => JSON.stringify(entry)).join('\n')))
+    expect(result).toMatchObject({ ok: true })
+    if (result.ok) expect(JSON.parse(result.data).findings).toEqual([])
+  })
+
+  it('identifica objetivo específico sem relação clara com o problema', async () => {
+    const result = await new ScientificDiagnosisFakeGenerator().generate(fakeRequest([
+      { evidenceId: 'problema', state: 'confirmado', value: 'Investigar barreiras de adoção de tecnologia.' },
+      { evidenceId: 'objetivo_geral', state: 'confirmado', value: 'Compreender fatores de adoção.' },
+      { evidenceId: 'objetivo_especifico', state: 'confirmado', value: 'Catalogar citações históricas do século XIX.' },
+      { evidenceId: 'metodologia', state: 'confirmado', value: 'Entrevistas semiestruturadas.' },
+    ].map((entry) => JSON.stringify(entry)).join('\n')))
+    expect(result).toMatchObject({ ok: true })
+    if (result.ok) expect(JSON.parse(result.data).findings[0]).toMatchObject({ category: 'lacuna', evidenceIds: ['problema', 'objetivo_especifico'] })
+  })
+
+  it('sinaliza limite de inferência causal em desenho correlacional', async () => {
+    const result = await new ScientificDiagnosisFakeGenerator().generate(fakeRequest([
+      { evidenceId: 'problema', state: 'confirmado', value: 'Investigar relações explicativas entre X e Y.' },
+      { evidenceId: 'objetivo_geral', state: 'confirmado', value: 'Explicar o impacto de X sobre Y.' },
+      { evidenceId: 'metodologia', state: 'confirmado', value: 'Observação correlacional.' },
+    ].map((entry) => JSON.stringify(entry)).join('\n')))
+    expect(result).toMatchObject({ ok: true })
+    if (result.ok) expect(JSON.parse(result.data).findings[0]).toMatchObject({ category: 'tensao', evidenceIds: ['objetivo_geral', 'metodologia'] })
+  })
+
+  it('distingue resultados ausentes de uma contradição', async () => {
+    const result = await new ScientificDiagnosisFakeGenerator().generate(fakeRequest([
+      { evidenceId: 'problema', state: 'confirmado', value: 'Investigar fatores de adoção.' },
+      { evidenceId: 'objetivo_geral', state: 'confirmado', value: 'Compreender fatores de adoção.' },
+      { evidenceId: 'metodologia', state: 'confirmado', value: 'Estudo qualitativo com entrevistas.' },
+      { evidenceId: 'resultados', state: 'ausente', value: null },
+    ].map((entry) => JSON.stringify(entry)).join('\n')))
+    expect(result).toMatchObject({ ok: true })
+    if (result.ok) expect(JSON.parse(result.data).findings[0]).toMatchObject({ category: 'lacuna', evidenceIds: ['resultados', 'objetivo_geral'] })
+  })
+
+  it('sinaliza extrapolação de conclusão além dos resultados', async () => {
+    const result = await new ScientificDiagnosisFakeGenerator().generate(fakeRequest([
+      { evidenceId: 'problema', state: 'confirmado', value: 'Investigar fatores de adoção.' },
+      { evidenceId: 'objetivo_geral', state: 'confirmado', value: 'Compreender fatores de adoção.' },
+      { evidenceId: 'metodologia', state: 'confirmado', value: 'Observação correlacional.' },
+      { evidenceId: 'resultados', state: 'confirmado', value: 'Foram observadas associações entre as variáveis.' },
+      { evidenceId: 'conclusao', state: 'confirmado', value: 'O fator X causa definitivamente a adoção.' },
+    ].map((entry) => JSON.stringify(entry)).join('\n')))
+    expect(result).toMatchObject({ ok: true })
+    if (result.ok) expect(JSON.parse(result.data).findings[0]).toMatchObject({ category: 'extrapolacao', evidenceIds: ['resultados', 'conclusao'] })
+  })
+
+  it('prioriza informação insuficiente quando a conclusão não tem resultados para sustentá-la', async () => {
+    const result = await new ScientificDiagnosisFakeGenerator().generate(fakeRequest([
+      { evidenceId: 'problema', state: 'confirmado', value: 'Investigar fatores de adoção.' },
+      { evidenceId: 'objetivo_geral', state: 'confirmado', value: 'Compreender fatores de adoção.' },
+      { evidenceId: 'metodologia', state: 'confirmado', value: 'Estudo qualitativo com entrevistas.' },
+      { evidenceId: 'resultados', state: 'ausente', value: null },
+      { evidenceId: 'conclusao', state: 'confirmado', value: 'O fator X prova definitivamente a adoção.' },
+    ].map((entry) => JSON.stringify(entry)).join('\n')))
+    expect(result).toMatchObject({ ok: true })
+    if (result.ok) expect(JSON.parse(result.data).findings[0]).toMatchObject({ category: 'lacuna', evidenceIds: ['resultados', 'objetivo_geral'] })
+  })
+
+  it('distingue dados contraditórios de contexto simplesmente ausente', async () => {
+    const result = await new ScientificDiagnosisFakeGenerator().generate(fakeRequest([
+      { evidenceId: 'problema', state: 'confirmado', value: 'Investigar fatores de adoção.' },
+      { evidenceId: 'objetivo_geral', state: 'confirmado', value: 'Compreender fatores de adoção.' },
+      { evidenceId: 'metodologia', state: 'confirmado', value: 'Estudo qualitativo.' },
+      { evidenceId: 'resultados', state: 'confirmado', value: 'Não houve associação observada.' },
+      { evidenceId: 'conclusao', state: 'confirmado', value: 'Houve uma associação significativa entre as variáveis.' },
+    ].map((entry) => JSON.stringify(entry)).join('\n')))
+    expect(result).toMatchObject({ ok: true })
+    if (result.ok) expect(JSON.parse(result.data).findings[0]).toMatchObject({ category: 'contradicao', evidenceIds: ['resultados', 'conclusao'] })
+  })
+
   it('não chama AIService ou rede', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
     await new ScientificDiagnosisFakeGenerator().generate(fakeRequest(''))

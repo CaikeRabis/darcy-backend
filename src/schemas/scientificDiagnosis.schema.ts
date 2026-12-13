@@ -3,14 +3,19 @@ import { z } from 'zod'
 export const ScientificDiagnosisCategorySchema = z.enum([
   'informacao_insuficiente',
   'alinhamento',
+  'lacuna',
   'tensao',
   'contradicao',
+  'extrapolacao',
 ])
 
 export const ScientificElementSchema = z.enum([
   'problema',
   'objetivo_geral',
+  'objetivo_especifico',
   'metodologia',
+  'resultados',
+  'conclusao',
 ])
 
 export const ScientificEvidenceStateSchema = z.enum([
@@ -60,7 +65,7 @@ export const ScientificDiagnosisSchema = z.object({
     state: ScientificEvidenceStateSchema,
     origin: z.string().min(1).max(80),
     value: z.string().max(150_000).nullable(),
-  }).strict()).length(3).optional(),
+  }).strict()).min(3).max(8).optional(),
   analyzedContentHash: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   reviewState: z.enum(['formal_milestone', 'working_draft']).optional(),
   associatedVersionScope: z.string().min(1).max(100).nullable().optional(),
@@ -83,8 +88,8 @@ export const SCIENTIFIC_DIAGNOSIS_JSON_SCHEMA = {
         type: 'object',
         additionalProperties: false,
         properties: {
-          category: { type: 'string', enum: ['informacao_insuficiente', 'alinhamento', 'tensao', 'contradicao'] },
-          elements: { type: 'array', minItems: 1, maxItems: 3, items: { type: 'string', enum: ['problema', 'objetivo_geral', 'metodologia'] } },
+          category: { type: 'string', enum: ['informacao_insuficiente', 'alinhamento', 'lacuna', 'tensao', 'contradicao', 'extrapolacao'] },
+          elements: { type: 'array', minItems: 1, maxItems: 3, items: { type: 'string', enum: ['problema', 'objetivo_geral', 'objetivo_especifico', 'metodologia', 'resultados', 'conclusao'] } },
           evidenceIds: { type: 'array', minItems: 1, maxItems: 6, items: { type: 'string', minLength: 1, maxLength: 40 } },
           explanation: { type: 'string', minLength: 1, maxLength: 2_000 },
           guidingQuestion: { type: 'string', minLength: 1, maxLength: 1_000 },
