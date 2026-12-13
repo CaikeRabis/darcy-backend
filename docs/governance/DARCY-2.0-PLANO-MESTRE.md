@@ -42,7 +42,7 @@ necessária não está disponível. CI verde não prova publicação ou homologa
 | D04 | Coerência científica | IMPLEMENTADO, NÃO HOMOLOGADO | Diagnóstico científico persistente e contexto autenticado | Homologação metodológica e critérios de qualidade |
 | D05 | Referências e normas contextuais | EM DESENVOLVIMENTO | Quick action de referências e instruções de formato | Fontes verificáveis, DOI e regras por gênero |
 | D06 | Revisão comentada | IMPLEMENTADO, NÃO HOMOLOGADO | `ScientificReviewService`, rotas autenticadas, card do diagnóstico, testes F13, integração PostgreSQL sintética F14 e integração HTTP F15 | Homologação visual completa, acessibilidade e revisão com pesquisadores |
-| D07 | DARCY Insight | NÃO INICIADO | Nenhum painel fundamentado localizado | Indicadores científicos com evidência rastreável |
+| D07 | DARCY Insight | IMPLEMENTADO, NÃO HOMOLOGADO | `ResumoInsightPanel`, derivação de dados persistidos e testes locais A–G | Homologação visual, acessibilidade e validação com pesquisadores |
 | D08 | Artigos relacionados | NÃO INICIADO | Apenas sugestões textuais de referências | Busca real, DOI, links e relevância verificável |
 | D09 | Registro autoral | HOMOLOGADO LOCALMENTE | Histórico, versões, restauração e concorrência PostgreSQL | Homologação visual completa e ativação Alpha |
 | D10 | Memória científica contextual | IMPLEMENTADO, NÃO HOMOLOGADO | Snapshot autenticado, progresso persistente e revisão | Continuidade entre sessões e política de retenção |
@@ -100,9 +100,9 @@ produto:
 
 - Objetivos totais: **13**.
 - Homologados localmente: **3** (D01, D02, D09).
-- Implementados sem homologação completa: **4** (D04, D06, D10, D11).
+- Implementados sem homologação completa: **5** (D04, D06, D07, D10, D11).
 - Em desenvolvimento: **2** (D03, D05).
-- Não iniciados: **4** (D07, D08, D12, D13).
+- Não iniciados: **3** (D08, D12, D13).
 - Disponibilizados no Alpha: **0 comprovados**.
 - Validados com usuários: **0 comprovados**.
 - Requisitos verificáveis: consultar o checklist; o total só deve ser recalculado
@@ -248,6 +248,23 @@ resposta humana foi simulada, nenhum recrutamento foi iniciado e nenhuma
 acurácia foi declarada. A coleta futura depende de consentimento, eventual
 avaliação ética, referência independente e adjudicação; D04 permanece
 `IMPLEMENTADO, NÃO HOMOLOGADO` e não autorizado para Alpha/produção.
+
+## Registro F20 — primeiro incremento do DARCY Insight — 13/12/2026
+
+Foi implementado no frontend um painel de leitura contextual para projetos de
+Resumo Acadêmico. Ele deriva etapas, aprovações formais, diagnósticos
+persistidos, observações e decisões autorais dos contratos existentes, sempre
+identificando revisão e fonte. Diagnósticos de revisão anterior são marcados
+como desatualizados; informação insuficiente não é convertida em nota de
+qualidade; falhas de API preservam o workspace e oferecem nova tentativa.
+
+O incremento não cria endpoint, migration, pontuação científica, ranking ou
+chamada de IA. Os testes locais cobrem projeto novo, andamento, decisões,
+diagnóstico desatualizado, ausência de informação, isolamento por projeto e
+falha de API. Typecheck e test-typecheck passaram. D07 passa a
+`IMPLEMENTADO, NÃO HOMOLOGADO`; a homologação visual completa, acessibilidade
+em navegador e validação com pesquisadores permanecem pendentes. D04 e USR-R01
+mantêm seus estados anteriores.
 
 ## Roadmap sem autorização automática
 
