@@ -280,6 +280,12 @@ D07 está homologado tecnicamente apenas no ambiente local; validação com
 pesquisadores, acessibilidade por leitores de tela e ativação em Alpha continuam
 pendentes. D04 e USR-R01 mantêm os estados anteriores.
 
+Os commits F19/F20/F21 foram publicados linearmente na branch de maturação:
+backend `e680e7f`, `e794356`, `47269a6`; frontend `acc8bff`, `33b0671` e
+`ab65b41`. O Backend CI do commit `47269a6` foi concluído com sucesso. O estado
+do Frontend CI não pôde ser verificado pelo acesso disponível ao GitHub e não é
+considerado aprovado neste registro.
+
 ## Roadmap sem autorização automática
 
 1. **Etapa 1 — Base técnica e científica:** F01–F11, persistência,
