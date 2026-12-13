@@ -30,9 +30,9 @@ objetivo inteiro.
 | D06-R01 | Usuário pode comentar trecho localizado sem alterar o texto automaticamente. | `ScientificReviewService`, card do diagnóstico, testes F13–F15 e Playwright F17 de orientação/rejeição; texto permaneceu inalterado. | HOMOLOGADO LOCALMENTE |
 | D06-R02 | Aceite/rejeição registra autor, data, versão e decisão. | Modelo/migrations, evento `revisao_comentada_decidida`, PostgreSQL F14/F15 e Playwright F17 com rejeição, recarga e decisão persistida. | HOMOLOGADO LOCALMENTE |
 | D06-R03 | Comentários respeitam ownership e não expõem texto de outro projeto. | Ownership no serviço/controlador, testes F13–F15, HTTP 404 A/B e Playwright F17 com isolamento visual. | HOMOLOGADO LOCALMENTE |
-| D07-R01 | Painel apresenta lacunas e etapas derivadas de dados persistidos. | `ResumoInsightPanel`, `deriveResumoInsight` e testes A–G locais. | IMPLEMENTADO, NÃO HOMOLOGADO |
-| D07-R02 | Cada indicador mostra critério, fonte e limitação. | Painel exibe revisão, origem, evidência, limitação e testes de estados. | IMPLEMENTADO, NÃO HOMOLOGADO |
-| D07-R03 | Painel não transforma métrica demonstrativa em resultado científico. | Sem pontuação artificial; teste de informação insuficiente e rotulagem textual. | IMPLEMENTADO, NÃO HOMOLOGADO |
+| D07-R01 | Painel apresenta lacunas e etapas derivadas de dados persistidos. | `ResumoInsightPanel`, `deriveResumoInsight`, testes A–G e Playwright desktop/mobile. | HOMOLOGADO TECNICAMENTE LOCALMENTE |
+| D07-R02 | Cada indicador mostra critério, fonte e limitação. | Revisão, origem, evidência, limitação, foco/teclado e estados de erro/loading testados. | HOMOLOGADO TECNICAMENTE LOCALMENTE |
+| D07-R03 | Painel não transforma métrica demonstrativa em resultado científico. | Sem pontuação artificial; ausência de diagnóstico e informação insuficiente explicitamente rotuladas. | HOMOLOGADO TECNICAMENTE LOCALMENTE |
 | D08-R01 | Busca retorna literatura real com DOI/link verificável e origem registrada. | Connector autorizado, fixture e teste de fonte. | NÃO INICIADO |
 | D08-R02 | Relevância é contextual e não inventa artigo, autor ou DOI. | Testes de citações inválidas e revisão amostral. | NÃO INICIADO |
 | D08-R03 | Falha da fonte não bloqueia o projeto nem cria referência falsa. | Teste de indisponibilidade e fallback. | NÃO INICIADO |

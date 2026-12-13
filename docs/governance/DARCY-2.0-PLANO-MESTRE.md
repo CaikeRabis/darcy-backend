@@ -42,7 +42,7 @@ necessária não está disponível. CI verde não prova publicação ou homologa
 | D04 | Coerência científica | IMPLEMENTADO, NÃO HOMOLOGADO | Diagnóstico científico persistente e contexto autenticado | Homologação metodológica e critérios de qualidade |
 | D05 | Referências e normas contextuais | EM DESENVOLVIMENTO | Quick action de referências e instruções de formato | Fontes verificáveis, DOI e regras por gênero |
 | D06 | Revisão comentada | IMPLEMENTADO, NÃO HOMOLOGADO | `ScientificReviewService`, rotas autenticadas, card do diagnóstico, testes F13, integração PostgreSQL sintética F14 e integração HTTP F15 | Homologação visual completa, acessibilidade e revisão com pesquisadores |
-| D07 | DARCY Insight | IMPLEMENTADO, NÃO HOMOLOGADO | `ResumoInsightPanel`, derivação de dados persistidos e testes locais A–G | Homologação visual, acessibilidade e validação com pesquisadores |
+| D07 | DARCY Insight | HOMOLOGADO TECNICAMENTE LOCALMENTE, NÃO VALIDADO COM PESQUISADORES | `ResumoInsightPanel`, decisões de revisão, testes locais A–G e Playwright desktop/mobile | Validação com pesquisadores e eventual ativação Alpha |
 | D08 | Artigos relacionados | NÃO INICIADO | Apenas sugestões textuais de referências | Busca real, DOI, links e relevância verificável |
 | D09 | Registro autoral | HOMOLOGADO LOCALMENTE | Histórico, versões, restauração e concorrência PostgreSQL | Homologação visual completa e ativação Alpha |
 | D10 | Memória científica contextual | IMPLEMENTADO, NÃO HOMOLOGADO | Snapshot autenticado, progresso persistente e revisão | Continuidade entre sessões e política de retenção |
@@ -265,6 +265,20 @@ falha de API. Typecheck e test-typecheck passaram. D07 passa a
 `IMPLEMENTADO, NÃO HOMOLOGADO`; a homologação visual completa, acessibilidade
 em navegador e validação com pesquisadores permanecem pendentes. D04 e USR-R01
 mantêm seus estados anteriores.
+
+## Registro F21 — consolidação e homologação técnica local do DARCY Insight — 13/12/2026
+
+As revisões persistidas passaram a alimentar o bloco de decisões do painel,
+distinguindo orientação aceita, rejeitada e sem decisão sem alterar o texto.
+Diagnósticos de revisão anterior continuam marcados como obsoletos e o fluxo
+existente de análise permanece acessível, sem disparo automático.
+
+Foram aprovados 132 testes frontend, typechecks, build, `git diff --check` e
+Playwright local protegido em desktop/mobile, incluindo foco, Enter, estados de
+erro/loading, ausência de overflow e bloqueio de tráfego externo não previsto.
+D07 está homologado tecnicamente apenas no ambiente local; validação com
+pesquisadores, acessibilidade por leitores de tela e ativação em Alpha continuam
+pendentes. D04 e USR-R01 mantêm os estados anteriores.
 
 ## Roadmap sem autorização automática
 
