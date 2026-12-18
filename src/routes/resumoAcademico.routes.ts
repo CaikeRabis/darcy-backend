@@ -25,6 +25,8 @@ router.post('/:projectId/scientific-diagnosis', requireAuth, requireProfile, cre
 router.get('/:projectId/scientific-diagnoses', requireAuth, requireProfile, ResumoAcademicoController.listScientificDiagnoses)
 router.get('/:projectId/scientific-diagnoses/:diagnosisId', requireAuth, requireProfile, ResumoAcademicoController.getScientificDiagnosis)
 router.get('/:projectId/scientific-reviews', requireAuth, requireProfile, ResumoAcademicoController.listScientificReviews)
+router.get('/:projectId/literature/search', requireAuth, requireProfile, ResumoAcademicoController.searchLiterature)
+router.get('/:projectId/literature/doi', requireAuth, requireProfile, ResumoAcademicoController.getLiteratureByDoi)
 router.post('/:projectId/scientific-diagnoses/:diagnosisId/reviews', requireAuth, requireProfile, ResumoAcademicoController.createScientificReview)
 router.post('/:projectId/scientific-reviews/:reviewId/decision', requireAuth, requireProfile, ResumoAcademicoController.decideScientificReview)
 router.get('/:projectId/history', requireAuth, requireProfile, ResumoAcademicoController.getHistory)

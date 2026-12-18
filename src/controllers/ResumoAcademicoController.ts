@@ -44,6 +44,8 @@ import {
   ScientificReviewDecisionConflictError,
   ScientificReviewRevisionConflictError,
 } from '../services/ScientificReviewService'
+import { findProjectByIdAndOwner } from '../services/ProjectService'
+import { CrossrefLiteratureError, crossrefLiteratureService } from '../services/CrossrefLiteratureService'
 
 const ProjectParamsSchema = z.object({
   projectId: z.string().min(1).max(100),
@@ -93,6 +95,16 @@ const ScientificReviewDecisionSchema = z.object({
   expectedRevision: z.number().int().nonnegative(),
   operationId: z.string().trim().min(1).max(120),
   decisionNote: z.string().trim().max(1_000).optional(),
+}).strict()
+
+const LiteratureSearchQuerySchema = z.object({
+  query: z.string().trim().min(2).max(200),
+  limit: z.coerce.number().int().min(1).max(20).default(10),
+  cursor: z.string().trim().min(1).max(512).optional(),
+}).strict()
+
+const LiteratureDoiQuerySchema = z.object({
+  doi: z.string().trim().min(2).max(300),
 }).strict()
 
 function getAuthenticatedProfileId(request: Request): string | null {
@@ -174,6 +186,56 @@ function sendScientificReviewConflict(response: Response, message = 'A observaç
 }
 
 export class ResumoAcademicoController {
+  private static async requireOwnedResumoProject(request: Request, response: Response): Promise<{ id: string } | null> {
+    const profileId = getAuthenticatedProfileId(request)
+    const paramsResult = ProjectParamsSchema.safeParse(request.params)
+    if (!profileId || !paramsResult.success) {
+      if (!profileId) sendUnauthorized(response)
+      else sendValidationError(response)
+      return null
+    }
+    const project = await findProjectByIdAndOwner(paramsResult.data.projectId, profileId)
+    if (!project || project.type !== 'resumo-academico') {
+      sendProjectNotFound(response)
+      return null
+    }
+    return { id: project.id }
+  }
+
+  static async searchLiterature(request: Request, response: Response): Promise<void> {
+    const project = await ResumoAcademicoController.requireOwnedResumoProject(request, response)
+    if (!project) return
+    const queryResult = LiteratureSearchQuerySchema.safeParse(request.query)
+    if (!queryResult.success) return sendValidationError(response)
+    try {
+      const result = await crossrefLiteratureService.search(queryResult.data.query, queryResult.data.limit, queryResult.data.cursor)
+      response.status(200).json({ ok: true, literature: result })
+    } catch (error) {
+      if (error instanceof CrossrefLiteratureError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `LITERATURE_${error.code}`, message: error.message } })
+        return
+      }
+      response.status(502).json({ ok: false, error: { code: 'LITERATURE_UNAVAILABLE', message: 'Não foi possível consultar a literatura científica.' } })
+    }
+  }
+
+  static async getLiteratureByDoi(request: Request, response: Response): Promise<void> {
+    const project = await ResumoAcademicoController.requireOwnedResumoProject(request, response)
+    if (!project) return
+    const queryResult = LiteratureDoiQuerySchema.safeParse(request.query)
+    if (!queryResult.success) return sendValidationError(response)
+    try {
+      const reference = await crossrefLiteratureService.byDoi(queryResult.data.doi)
+      response.status(200).json({ ok: true, reference })
+    } catch (error) {
+      if (error instanceof CrossrefLiteratureError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `LITERATURE_${error.code}`, message: error.message } })
+        return
+      }
+      response.status(502).json({ ok: false, error: { code: 'LITERATURE_UNAVAILABLE', message: 'Não foi possível consultar a literatura científica.' } })
+    }
+  }
+
   static async scientificDiagnosis(request: Request, response: Response): Promise<void> {
     const profileId = getAuthenticatedProfileId(request)
     const paramsResult = ProjectParamsSchema.safeParse(request.params)
