@@ -46,6 +46,13 @@ import {
 } from '../services/ScientificReviewService'
 import { findProjectByIdAndOwner } from '../services/ProjectService'
 import { CrossrefLiteratureError, crossrefLiteratureService } from '../services/CrossrefLiteratureService'
+import {
+  addOwnedBibliographicReference,
+  BibliographicLibraryError,
+  listOwnedBibliographicReferences,
+  removeOwnedBibliographicReference,
+  updateOwnedBibliographicReferenceNote,
+} from '../services/ResumoAcademicoBibliographicLibraryService'
 
 const ProjectParamsSchema = z.object({
   projectId: z.string().min(1).max(100),
@@ -105,6 +112,24 @@ const LiteratureSearchQuerySchema = z.object({
 
 const LiteratureDoiQuerySchema = z.object({
   doi: z.string().trim().min(2).max(300),
+}).strict()
+
+const BibliographicReferenceParamsSchema = ProjectParamsSchema.extend({
+  referenceId: z.string().trim().min(1).max(120),
+}).strict()
+
+const BibliographicLibraryQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  cursor: z.string().trim().min(1).max(120).optional(),
+}).strict()
+
+const BibliographicReferenceCreateSchema = z.object({
+  doi: z.string().trim().min(2).max(300),
+  note: z.string().trim().max(2_000).optional(),
+}).strict()
+
+const BibliographicReferenceNoteSchema = z.object({
+  note: z.string().trim().max(2_000),
 }).strict()
 
 function getAuthenticatedProfileId(request: Request): string | null {
@@ -233,6 +258,81 @@ export class ResumoAcademicoController {
         return
       }
       response.status(502).json({ ok: false, error: { code: 'LITERATURE_UNAVAILABLE', message: 'Não foi possível consultar a literatura científica.' } })
+    }
+  }
+
+  static async listBibliographicReferences(request: Request, response: Response): Promise<void> {
+    const project = await ResumoAcademicoController.requireOwnedResumoProject(request, response)
+    if (!project) return
+    const profileId = getAuthenticatedProfileId(request)
+    const queryResult = BibliographicLibraryQuerySchema.safeParse(request.query)
+    if (!profileId || !queryResult.success) return sendValidationError(response)
+    try {
+      const page = await listOwnedBibliographicReferences(project.id, profileId, queryResult.data.limit, queryResult.data.cursor)
+      if (!page) return sendProjectNotFound(response)
+      response.status(200).json({ ok: true, library: page })
+    } catch (error) {
+      if (error instanceof BibliographicLibraryError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `BIBLIOGRAPHIC_${error.code}`, message: error.message } })
+        return
+      }
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_LIBRARY_FAILED', message: 'Não foi possível carregar a biblioteca bibliográfica.' } })
+    }
+  }
+
+  static async addBibliographicReference(request: Request, response: Response): Promise<void> {
+    const project = await ResumoAcademicoController.requireOwnedResumoProject(request, response)
+    if (!project) return
+    const profileId = getAuthenticatedProfileId(request)
+    const bodyResult = BibliographicReferenceCreateSchema.safeParse(request.body)
+    if (!profileId || !bodyResult.success) return sendValidationError(response)
+    try {
+      const reference = await addOwnedBibliographicReference(project.id, profileId, bodyResult.data.doi, bodyResult.data.note)
+      if (!reference) return sendProjectNotFound(response)
+      response.status(201).json({ ok: true, reference })
+    } catch (error) {
+      if (error instanceof CrossrefLiteratureError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `LITERATURE_${error.code}`, message: error.message } })
+        return
+      }
+      if (error instanceof BibliographicLibraryError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `BIBLIOGRAPHIC_${error.code}`, message: error.message } })
+        return
+      }
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_LIBRARY_FAILED', message: 'Não foi possível adicionar a referência.' } })
+    }
+  }
+
+  static async updateBibliographicReferenceNote(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    const paramsResult = BibliographicReferenceParamsSchema.safeParse(request.params)
+    const bodyResult = BibliographicReferenceNoteSchema.safeParse(request.body)
+    if (!profileId) return sendUnauthorized(response)
+    if (!paramsResult.success || !bodyResult.success) return sendValidationError(response)
+    try {
+      const reference = await updateOwnedBibliographicReferenceNote(paramsResult.data.projectId, profileId, paramsResult.data.referenceId, bodyResult.data.note)
+      if (!reference) return sendProjectNotFound(response)
+      response.status(200).json({ ok: true, reference })
+    } catch (error) {
+      if (error instanceof BibliographicLibraryError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `BIBLIOGRAPHIC_${error.code}`, message: error.message } })
+        return
+      }
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_LIBRARY_FAILED', message: 'Não foi possível atualizar a nota da referência.' } })
+    }
+  }
+
+  static async removeBibliographicReference(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    const paramsResult = BibliographicReferenceParamsSchema.safeParse(request.params)
+    if (!profileId) return sendUnauthorized(response)
+    if (!paramsResult.success) return sendValidationError(response)
+    try {
+      const removed = await removeOwnedBibliographicReference(paramsResult.data.projectId, profileId, paramsResult.data.referenceId)
+      if (!removed) return sendProjectNotFound(response)
+      response.status(204).send()
+    } catch {
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_LIBRARY_FAILED', message: 'Não foi possível remover a referência.' } })
     }
   }
 

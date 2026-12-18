@@ -33,7 +33,7 @@ objetivo inteiro.
 | D07-R01 | Painel apresenta lacunas e etapas derivadas de dados persistidos. | `ResumoInsightPanel`, `deriveResumoInsight`, testes A–G e Playwright desktop/mobile. | HOMOLOGADO TECNICAMENTE LOCALMENTE |
 | D07-R02 | Cada indicador mostra critério, fonte e limitação. | Revisão, origem, evidência, limitação, foco/teclado e estados de erro/loading testados. | HOMOLOGADO TECNICAMENTE LOCALMENTE |
 | D07-R03 | Painel não transforma métrica demonstrativa em resultado científico. | Sem pontuação artificial; ausência de diagnóstico e informação insuficiente explicitamente rotuladas. | HOMOLOGADO TECNICAMENTE LOCALMENTE |
-| D08-R01 | Busca retorna literatura real com DOI/link verificável e origem registrada. | `CrossrefLiteratureService`, rotas autenticadas, normalização/DOI e testes de contrato; fonte externa não homologada em Alpha. | IMPLEMENTADO, NÃO HOMOLOGADO |
+| D08-R01 | Busca retorna literatura real com DOI/link verificável e origem registrada. | `CrossrefLiteratureService`, biblioteca persistida, rotas autenticadas, normalização/DOI e testes de contrato; fonte externa não homologada em Alpha. | IMPLEMENTADO, NÃO HOMOLOGADO |
 | D08-R02 | Relevância é contextual e não inventa artigo, autor ou DOI. | Níveis `verified_identity`/`suggested_relevance`/`evidence_not_assessed`, DOI validado e testes negativos; relevância científica ainda requer amostragem humana. | IMPLEMENTADO, NÃO HOMOLOGADO |
 | D08-R03 | Falha da fonte não bloqueia o projeto nem cria referência falsa. | Tratamento de timeout, 429, indisponibilidade, resposta inválida e estado vazio nos testes; sem fallback inventado. | IMPLEMENTADO, NÃO HOMOLOGADO |
 | D09-R01 | Eventos, versões, revisão e restauração mantêm sequência/numeração independentes. | Prisma, serviços e E2E PostgreSQL. | HOMOLOGADO LOCALMENTE |
@@ -43,7 +43,7 @@ objetivo inteiro.
 | D10-R02 | Dados ausentes/inválidos não são inferidos como objetivos ou metodologia. | Testes de estados científicos. | HOMOLOGADO LOCALMENTE |
 | D10-R03 | Retenção, exclusão e consentimento da memória são explícitos. | Política e testes de retenção. | NÃO INICIADO |
 | D11-R01 | Orientação distingue evidência persistida de sugestão da IA. | Contratos e teste de resposta. | IMPLEMENTADO, NÃO HOMOLOGADO |
-| D11-R02 | Fontes e justificativas são rastreáveis ao evento/contexto que as originou. | Fonte Crossref e níveis de verificação são preservados na resposta; vínculo com evento/contexto científico ainda não está integrado. | EM DESENVOLVIMENTO |
+| D11-R02 | Fontes e justificativas são rastreáveis ao evento/contexto que as originou. | Fonte Crossref, projeto, pesquisador, data de consulta e nota autoral são persistidos; vínculo com evento/diagnóstico científico ainda não está integrado. | EM DESENVOLVIMENTO |
 | D11-R03 | Nenhuma resposta apresenta referência inventada como fato. | Testes negativos e revisão humana. | IMPLEMENTADO, NÃO HOMOLOGADO |
 | D12-R01 | Métrica de progresso possui fórmula, fonte e unidade documentadas. | Especificação e fixture. | NÃO INICIADO |
 | D12-R02 | Métrica de qualidade tem validação amostral e intervalo de incerteza. | Protocolo com pesquisadores. | NÃO INICIADO |
@@ -180,3 +180,23 @@ timeout, redirecionamento, 429, indisponibilidade e estados vazio/erro da UI.
 Não houve acesso a Alpha/E2E, IA ou dados reais de pesquisadores. A relevância é
 uma indicação contextual, não uma certificação científica; D08 e D11 continuam
 sem homologação externa e sem validação humana.
+
+### Evidência F23 — 18/12/2026
+
+Foi criada uma biblioteca bibliográfica persistente para o Resumo Acadêmico,
+com migration aditiva, ownership por `projectId`/perfil autenticado,
+deduplicação por DOI dentro do projeto, idempotência, edição de nota autoral e
+remoção explícita. O backend reconsulta o DOI no Crossref e não aceita título,
+autores, URL ou níveis de evidência declarados pelo frontend como prova de
+proveniência. A interface carrega somente a biblioteca local ao abrir a aba,
+exige ação explícita para consultas externas e não altera o texto do resumo.
+
+Testes unitários e de rotas cobrem inclusão, duplicação, edição, remoção,
+ownership, falha externa e nota acima do limite; um PostgreSQL descartável
+aplicou as dez migrations e validou CRUD, deduplicação, isolamento e cascade.
+Playwright local cobre busca, seleção, nota e remoção com respostas fake
+determinísticas. A migration não foi aplicada a nenhum banco remoto, não houve
+IA real ou dados de pesquisadores.
+D08 permanece `IMPLEMENTADO, NÃO HOMOLOGADO`; D11 permanece sem conclusão
+porque a referência ainda não é evidência de conteúdo e o vínculo ao
+diagnóstico/contexto científico requer etapa posterior.

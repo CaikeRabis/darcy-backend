@@ -43,7 +43,7 @@ necessária não está disponível. CI verde não prova publicação ou homologa
 | D05 | Referências e normas contextuais | EM DESENVOLVIMENTO | Quick action de referências e instruções de formato | Fontes verificáveis, DOI e regras por gênero |
 | D06 | Revisão comentada | IMPLEMENTADO, NÃO HOMOLOGADO | `ScientificReviewService`, rotas autenticadas, card do diagnóstico, testes F13, integração PostgreSQL sintética F14 e integração HTTP F15 | Homologação visual completa, acessibilidade e revisão com pesquisadores |
 | D07 | DARCY Insight | HOMOLOGADO TECNICAMENTE LOCALMENTE, NÃO VALIDADO COM PESQUISADORES | `ResumoInsightPanel`, decisões de revisão, testes locais A–G e Playwright desktop/mobile | Validação com pesquisadores e eventual ativação Alpha |
-| D08 | Artigos relacionados | IMPLEMENTADO, NÃO HOMOLOGADO | Adaptador Crossref, rotas autenticadas e painel de consulta explícita | Homologação externa, amostragem de relevância e validação com pesquisadores |
+| D08 | Artigos relacionados | IMPLEMENTADO, NÃO HOMOLOGADO | Adaptador Crossref, biblioteca persistida, rotas autenticadas e painel de consulta explícita | Homologação externa, amostragem de relevância e validação com pesquisadores |
 | D09 | Registro autoral | HOMOLOGADO LOCALMENTE | Histórico, versões, restauração e concorrência PostgreSQL | Homologação visual completa e ativação Alpha |
 | D10 | Memória científica contextual | IMPLEMENTADO, NÃO HOMOLOGADO | Snapshot autenticado, progresso persistente e revisão | Continuidade entre sessões e política de retenção |
 | D11 | Fundamentação verificável | IMPLEMENTADO, NÃO HOMOLOGADO | Contratos de diagnóstico, níveis de verificação e fonte Crossref sem referência inventada | Vínculo ao contexto/evento científico e validação por usuários |
@@ -302,6 +302,25 @@ limites, falhas da fonte e estados vazio/erro da interface. Não foram acessados
 Alpha/E2E, não houve chamada de IA nem homologação com pesquisadores. D08 passa
 a `IMPLEMENTADO, NÃO HOMOLOGADO`; D11 permanece nessa condição, pois o vínculo
 da fonte a evento/contexto científico e a validação humana ainda são pendentes.
+
+## Registro F23 — biblioteca científica contextual — 18/12/2026
+
+O Resumo Acadêmico passou a oferecer biblioteca de referências selecionadas pelo
+pesquisador. A migration aditiva cria registros com projeto, perfil autenticado,
+DOI normalizado, metadados retornados pelo Crossref, data da consulta, níveis de
+verificação e nota contextual humana. Inclusão, listagem, edição de nota e
+remoção validam ownership; DOI repetido no mesmo projeto é idempotente. O
+backend reconsulta a fonte pelo DOI e não confia em metadados enviados pelo
+frontend.
+
+O painel mantém a distinção entre metadado recuperado, relevância sugerida,
+avaliação humana e sustentação de afirmação. Não há citação automática,
+alteração do texto ou revisão de literatura por IA. Typechecks, regressões,
+builds, testes de rotas/serviço, PostgreSQL descartável e Playwright local com
+fixtures determinísticas foram executados; a migration continua sem aplicação
+remota. D08 segue
+`IMPLEMENTADO, NÃO HOMOLOGADO`; D11 não é concluído porque o vínculo a
+diagnósticos/contexto científico e a validação humana permanecem pendentes.
 
 ## Roadmap sem autorização automática
 
