@@ -33,9 +33,9 @@ objetivo inteiro.
 | D07-R01 | Painel apresenta lacunas e etapas derivadas de dados persistidos. | `ResumoInsightPanel`, `deriveResumoInsight`, testes A–G e Playwright desktop/mobile. | HOMOLOGADO TECNICAMENTE LOCALMENTE |
 | D07-R02 | Cada indicador mostra critério, fonte e limitação. | Revisão, origem, evidência, limitação, foco/teclado e estados de erro/loading testados. | HOMOLOGADO TECNICAMENTE LOCALMENTE |
 | D07-R03 | Painel não transforma métrica demonstrativa em resultado científico. | Sem pontuação artificial; ausência de diagnóstico e informação insuficiente explicitamente rotuladas. | HOMOLOGADO TECNICAMENTE LOCALMENTE |
-| D08-R01 | Busca retorna literatura real com DOI/link verificável e origem registrada. | Connector autorizado, fixture e teste de fonte. | NÃO INICIADO |
-| D08-R02 | Relevância é contextual e não inventa artigo, autor ou DOI. | Testes de citações inválidas e revisão amostral. | NÃO INICIADO |
-| D08-R03 | Falha da fonte não bloqueia o projeto nem cria referência falsa. | Teste de indisponibilidade e fallback. | NÃO INICIADO |
+| D08-R01 | Busca retorna literatura real com DOI/link verificável e origem registrada. | `CrossrefLiteratureService`, rotas autenticadas, normalização/DOI e testes de contrato; fonte externa não homologada em Alpha. | IMPLEMENTADO, NÃO HOMOLOGADO |
+| D08-R02 | Relevância é contextual e não inventa artigo, autor ou DOI. | Níveis `verified_identity`/`suggested_relevance`/`evidence_not_assessed`, DOI validado e testes negativos; relevância científica ainda requer amostragem humana. | IMPLEMENTADO, NÃO HOMOLOGADO |
+| D08-R03 | Falha da fonte não bloqueia o projeto nem cria referência falsa. | Tratamento de timeout, 429, indisponibilidade, resposta inválida e estado vazio nos testes; sem fallback inventado. | IMPLEMENTADO, NÃO HOMOLOGADO |
 | D09-R01 | Eventos, versões, revisão e restauração mantêm sequência/numeração independentes. | Prisma, serviços e E2E PostgreSQL. | HOMOLOGADO LOCALMENTE |
 | D09-R02 | Conflito 409 não cria evento/versão e preserva o vencedor. | E2E de concorrência e histórico. | HOMOLOGADO LOCALMENTE |
 | D09-R03 | Consulta e comparação são somente leitura e restauração exige confirmação. | Playwright visual e API ownership. | IMPLEMENTADO, NÃO HOMOLOGADO |
@@ -43,7 +43,7 @@ objetivo inteiro.
 | D10-R02 | Dados ausentes/inválidos não são inferidos como objetivos ou metodologia. | Testes de estados científicos. | HOMOLOGADO LOCALMENTE |
 | D10-R03 | Retenção, exclusão e consentimento da memória são explícitos. | Política e testes de retenção. | NÃO INICIADO |
 | D11-R01 | Orientação distingue evidência persistida de sugestão da IA. | Contratos e teste de resposta. | IMPLEMENTADO, NÃO HOMOLOGADO |
-| D11-R02 | Fontes e justificativas são rastreáveis ao evento/contexto que as originou. | IDs de origem e auditoria. | NÃO INICIADO |
+| D11-R02 | Fontes e justificativas são rastreáveis ao evento/contexto que as originou. | Fonte Crossref e níveis de verificação são preservados na resposta; vínculo com evento/contexto científico ainda não está integrado. | EM DESENVOLVIMENTO |
 | D11-R03 | Nenhuma resposta apresenta referência inventada como fato. | Testes negativos e revisão humana. | IMPLEMENTADO, NÃO HOMOLOGADO |
 | D12-R01 | Métrica de progresso possui fórmula, fonte e unidade documentadas. | Especificação e fixture. | NÃO INICIADO |
 | D12-R02 | Métrica de qualidade tem validação amostral e intervalo de incerteza. | Protocolo com pesquisadores. | NÃO INICIADO |
@@ -167,3 +167,16 @@ D04-R01 permanece `IMPLEMENTADO, NÃO HOMOLOGADO`; USR-R01 permanece
 `NÃO INICIADO`. Nenhuma acurácia ou eficácia científica é declarada. Uma futura
 coleta exige consentimento, eventual avaliação ética, referência humana
 independente e adjudicação de divergências antes de atualizar estes estados.
+
+### Evidência F22 — 18/12/2026
+
+Foi implementado localmente um adaptador somente leitura para a REST API oficial
+do Crossref, com allowlist de host, timeout, limite de concorrência, rejeição de
+redirecionamentos, validação de DOI e tratamento de 429/indisponibilidade. As
+rotas exigem autenticação, perfil e ownership de projeto `resumo-academico`; o
+frontend só consulta após ação explícita e não envia texto privado do projeto.
+Os testes cobrem respostas completas/incompletas, deduplicação, DOI inválido,
+timeout, redirecionamento, 429, indisponibilidade e estados vazio/erro da UI.
+Não houve acesso a Alpha/E2E, IA ou dados reais de pesquisadores. A relevância é
+uma indicação contextual, não uma certificação científica; D08 e D11 continuam
+sem homologação externa e sem validação humana.

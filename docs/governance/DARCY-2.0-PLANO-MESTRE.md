@@ -43,10 +43,10 @@ necessária não está disponível. CI verde não prova publicação ou homologa
 | D05 | Referências e normas contextuais | EM DESENVOLVIMENTO | Quick action de referências e instruções de formato | Fontes verificáveis, DOI e regras por gênero |
 | D06 | Revisão comentada | IMPLEMENTADO, NÃO HOMOLOGADO | `ScientificReviewService`, rotas autenticadas, card do diagnóstico, testes F13, integração PostgreSQL sintética F14 e integração HTTP F15 | Homologação visual completa, acessibilidade e revisão com pesquisadores |
 | D07 | DARCY Insight | HOMOLOGADO TECNICAMENTE LOCALMENTE, NÃO VALIDADO COM PESQUISADORES | `ResumoInsightPanel`, decisões de revisão, testes locais A–G e Playwright desktop/mobile | Validação com pesquisadores e eventual ativação Alpha |
-| D08 | Artigos relacionados | NÃO INICIADO | Apenas sugestões textuais de referências | Busca real, DOI, links e relevância verificável |
+| D08 | Artigos relacionados | IMPLEMENTADO, NÃO HOMOLOGADO | Adaptador Crossref, rotas autenticadas e painel de consulta explícita | Homologação externa, amostragem de relevância e validação com pesquisadores |
 | D09 | Registro autoral | HOMOLOGADO LOCALMENTE | Histórico, versões, restauração e concorrência PostgreSQL | Homologação visual completa e ativação Alpha |
 | D10 | Memória científica contextual | IMPLEMENTADO, NÃO HOMOLOGADO | Snapshot autenticado, progresso persistente e revisão | Continuidade entre sessões e política de retenção |
-| D11 | Fundamentação verificável | IMPLEMENTADO, NÃO HOMOLOGADO | Contratos de diagnóstico e referências sem fonte inventada | Proveniência externa e validação por usuários |
+| D11 | Fundamentação verificável | IMPLEMENTADO, NÃO HOMOLOGADO | Contratos de diagnóstico, níveis de verificação e fonte Crossref sem referência inventada | Vínculo ao contexto/evento científico e validação por usuários |
 | D12 | Indicadores validados | NÃO INICIADO | Não há métricas de qualidade validadas | Definir métricas, baseline e limitações |
 | D13 | Personagem DARCY | NÃO INICIADO | Marca e identidade visual existentes, sem personagem dedicado | Persona opcional, acessível e contextual |
 
@@ -100,9 +100,9 @@ produto:
 
 - Objetivos totais: **13**.
 - Homologados localmente: **3** (D01, D02, D09).
-- Implementados sem homologação completa: **5** (D04, D06, D07, D10, D11).
+- Implementados sem homologação completa: **6** (D04, D06, D07, D08, D10, D11).
 - Em desenvolvimento: **2** (D03, D05).
-- Não iniciados: **3** (D08, D12, D13).
+- Não iniciados: **2** (D12, D13).
 - Disponibilizados no Alpha: **0 comprovados**.
 - Validados com usuários: **0 comprovados**.
 - Requisitos verificáveis: consultar o checklist; o total só deve ser recalculado
@@ -285,6 +285,23 @@ backend `e680e7f`, `e794356`, `47269a6`; frontend `acc8bff`, `33b0671` e
 `ab65b41`. O Backend CI do commit `47269a6` foi concluído com sucesso. O estado
 do Frontend CI não pôde ser verificado pelo acesso disponível ao GitHub e não é
 considerado aprovado neste registro.
+
+## Registro F22 — literatura científica real e fundamentação verificável — 18/12/2026
+
+Foi implementado localmente um adaptador somente leitura para a REST API oficial
+do Crossref. O backend valida a consulta e o DOI, limita origem, tempo e
+concorrência, rejeita redirecionamentos e trata respostas incompletas, 429,
+timeout e indisponibilidade sem inventar referências. As rotas exigem sessão,
+perfil e ownership de projeto `resumo-academico`. O frontend oferece busca e
+consulta DOI somente após ação explícita, exibe a origem Crossref e separa
+identidade bibliográfica verificada de relevância sugerida e evidência não
+avaliada; nenhum texto privado do projeto é enviado automaticamente.
+
+Testes locais cobrem normalização, DOI inválido, deduplicação, campos ausentes,
+limites, falhas da fonte e estados vazio/erro da interface. Não foram acessados
+Alpha/E2E, não houve chamada de IA nem homologação com pesquisadores. D08 passa
+a `IMPLEMENTADO, NÃO HOMOLOGADO`; D11 permanece nessa condição, pois o vínculo
+da fonte a evento/contexto científico e a validação humana ainda são pendentes.
 
 ## Roadmap sem autorização automática
 
