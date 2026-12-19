@@ -57,36 +57,45 @@ enum ResumoAcademicoScientificReviewDecision {
   rejeitado
 }
 
+enum ResumoAcademicoBibliographicAssessmentState {
+  fonte_localizada
+  pertinencia_em_avaliacao
+  analise_declarada
+  sustentacao_nao_confirmada
+}
+
 model Profile {
   /// UUID correspondente a auth.users.id, gerenciado pelo Supabase Auth.
-  id                      String                               @id @db.Uuid
-  fullName                String?                              @map("full_name")
+  id                      String                                  @id @db.Uuid
+  fullName                String?                                 @map("full_name")
   phone                   String?
   projects                Project[]
   scientificDiagnoses     ResumoAcademicoScientificDiagnosis[]
   scientificReviews       ResumoAcademicoScientificReview[]
   bibliographicReferences ResumoAcademicoBibliographicReference[]
-  createdAt               DateTime                             @default(now()) @map("created_at")
-  updatedAt               DateTime                             @updatedAt @map("updated_at")
+  bibliographicClaims     ResumoAcademicoBibliographicClaim[]
+  createdAt               DateTime                                @default(now()) @map("created_at")
+  updatedAt               DateTime                                @updatedAt @map("updated_at")
 
   @@map("profiles")
 }
 
 model Project {
-  id                                 String                               @id @default(cuid())
-  profileId                          String                               @map("profile_id") @db.Uuid
+  id                                 String                                  @id @default(cuid())
+  profileId                          String                                  @map("profile_id") @db.Uuid
   title                              String
   field                              String
   type                               ProjectType
-  profile                            Profile                              @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profile                            Profile                                 @relation(fields: [profileId], references: [id], onDelete: Cascade)
   resumoAcademicoProgress            ResumoAcademicoProgress?
   resumoAcademicoHistory             ResumoAcademicoHistoryEvent[]
   resumoAcademicoTextVersions        ResumoAcademicoTextVersion[]
   resumoAcademicoScientificDiagnoses ResumoAcademicoScientificDiagnosis[]
   resumoAcademicoScientificReviews   ResumoAcademicoScientificReview[]
   bibliographicReferences            ResumoAcademicoBibliographicReference[]
-  createdAt                          DateTime                             @default(now()) @map("created_at")
-  updatedAt                          DateTime                             @updatedAt @map("updated_at")
+  bibliographicClaims                ResumoAcademicoBibliographicClaim[]
+  createdAt                          DateTime                                @default(now()) @map("created_at")
+  updatedAt                          DateTime                                @updatedAt @map("updated_at")
 
   @@index([profileId])
   @@map("projects")
@@ -96,33 +105,61 @@ model Project {
 /// Os metadados são reconsultados pelo backend no Crossref; o cliente não
 /// pode certificar ou substituir a proveniência da fonte.
 model ResumoAcademicoBibliographicReference {
-  id                   String   @id @default(cuid())
-  projectId            String   @map("project_id")
-  profileId            String   @map("profile_id") @db.Uuid
-  sourceKey            String   @map("source_key") @db.VarChar(128)
-  doi                  String?  @db.VarChar(300)
-  title                String?  @db.Text
-  authors              Json     @db.JsonB
-  publishedYear        Int?     @map("published_year")
-  containerTitle       String?  @map("container_title") @db.Text
-  publicationType      String?  @map("publication_type") @db.VarChar(120)
-  publisher            String?  @db.Text
-  url                  String?  @db.Text
-  source               String   @default("crossref") @db.VarChar(40)
-  identityVerification String   @map("identity_verification") @db.VarChar(40)
-  relevanceAssessment  String   @map("relevance_assessment") @db.VarChar(40)
-  evidenceAssessment   String   @map("evidence_assessment") @db.VarChar(40)
-  retrievedAt          DateTime @map("retrieved_at")
-  note                 String?  @db.Text
-  createdAt            DateTime @default(now()) @map("created_at")
-  updatedAt            DateTime @updatedAt @map("updated_at")
-  project              Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  profile              Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  id                   String                              @id @default(cuid())
+  projectId            String                              @map("project_id")
+  profileId            String                              @map("profile_id") @db.Uuid
+  sourceKey            String                              @map("source_key") @db.VarChar(128)
+  doi                  String?                             @db.VarChar(300)
+  title                String?                             @db.Text
+  authors              Json                                @db.JsonB
+  publishedYear        Int?                                @map("published_year")
+  containerTitle       String?                             @map("container_title") @db.Text
+  publicationType      String?                             @map("publication_type") @db.VarChar(120)
+  publisher            String?                             @db.Text
+  url                  String?                             @db.Text
+  source               String                              @default("crossref") @db.VarChar(40)
+  identityVerification String                              @map("identity_verification") @db.VarChar(40)
+  relevanceAssessment  String                              @map("relevance_assessment") @db.VarChar(40)
+  evidenceAssessment   String                              @map("evidence_assessment") @db.VarChar(40)
+  retrievedAt          DateTime                            @map("retrieved_at")
+  note                 String?                             @db.Text
+  createdAt            DateTime                            @default(now()) @map("created_at")
+  updatedAt            DateTime                            @updatedAt @map("updated_at")
+  project              Project                             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  profile              Profile                             @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  claims               ResumoAcademicoBibliographicClaim[]
 
   @@unique([projectId, sourceKey])
   @@index([projectId, createdAt])
   @@index([profileId])
   @@map("resumo_academico_bibliographic_references")
+}
+
+/// Associação explicitamente registrada pelo pesquisador. O estado não
+/// constitui comprovação científica independente e nunca altera o texto.
+model ResumoAcademicoBibliographicClaim {
+  id               String                                      @id @default(cuid())
+  projectId        String                                      @map("project_id")
+  profileId        String                                      @map("profile_id") @db.Uuid
+  referenceId      String                                      @map("reference_id")
+  claim            String                                      @db.Text
+  note             String?                                     @db.Text
+  assessmentState  ResumoAcademicoBibliographicAssessmentState @default(pertinencia_em_avaliacao) @map("assessment_state")
+  section          ResumoAcademicoSection?
+  textVersionId    String?                                     @map("text_version_id")
+  progressRevision Int                                         @map("progress_revision")
+  operationId      String                                      @unique @map("operation_id")
+  project          Project                                     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  profile          Profile                                     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  reference        ResumoAcademicoBibliographicReference       @relation(fields: [referenceId], references: [id], onDelete: Restrict)
+  textVersion      ResumoAcademicoTextVersion?                 @relation(fields: [textVersionId], references: [id], onDelete: SetNull)
+  createdAt        DateTime                                    @default(now()) @map("created_at")
+  updatedAt        DateTime                                    @updatedAt @map("updated_at")
+
+  @@index([projectId, createdAt])
+  @@index([projectId, referenceId])
+  @@index([profileId])
+  @@map("resumo_academico_bibliographic_claims")
 }
 
 model ResumoAcademicoProgress {
@@ -178,6 +215,7 @@ model ResumoAcademicoTextVersion {
   nextVersions        ResumoAcademicoTextVersion[]         @relation("ResumoTextVersionLineage")
   sourceEvent         ResumoAcademicoHistoryEvent?         @relation(fields: [sourceEventId], references: [id], onDelete: SetNull)
   scientificDiagnoses ResumoAcademicoScientificDiagnosis[]
+  bibliographicClaims ResumoAcademicoBibliographicClaim[]
   createdAt           DateTime                             @default(now()) @map("created_at")
 
   @@unique([projectId, scopeKey, versionNumber])
@@ -189,18 +227,18 @@ model ResumoAcademicoTextVersion {
 /// Diagnóstico científico imutável associado à revisão analisada. O JSON é
 /// validado antes da persistência e nunca altera o progresso do pesquisador.
 model ResumoAcademicoScientificDiagnosis {
-  id               String                      @id @default(cuid())
-  projectId        String                      @map("project_id")
-  profileId        String                      @map("profile_id") @db.Uuid
-  scope            String                      @default("resumo")
-  analyzedRevision Int                         @map("analyzed_revision")
-  diagnosis        Json                        @db.JsonB
-  textVersionId    String?                     @map("text_version_id")
-  project          Project                     @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  profile          Profile                     @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  textVersion      ResumoAcademicoTextVersion? @relation(fields: [textVersionId], references: [id], onDelete: SetNull)
+  id               String                            @id @default(cuid())
+  projectId        String                            @map("project_id")
+  profileId        String                            @map("profile_id") @db.Uuid
+  scope            String                            @default("resumo")
+  analyzedRevision Int                               @map("analyzed_revision")
+  diagnosis        Json                              @db.JsonB
+  textVersionId    String?                           @map("text_version_id")
+  project          Project                           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  profile          Profile                           @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  textVersion      ResumoAcademicoTextVersion?       @relation(fields: [textVersionId], references: [id], onDelete: SetNull)
   reviews          ResumoAcademicoScientificReview[]
-  createdAt        DateTime                    @default(now()) @map("created_at")
+  createdAt        DateTime                          @default(now()) @map("created_at")
 
   @@unique([projectId, analyzedRevision, scope])
   @@index([projectId, createdAt])
@@ -211,28 +249,28 @@ model ResumoAcademicoScientificDiagnosis {
 /// Observação contextual apresentada ao pesquisador. A decisão é humana,
 /// imutável quanto ao diagnóstico analisado e não altera o texto automaticamente.
 model ResumoAcademicoScientificReview {
-  id               String                                  @id @default(cuid())
-  projectId        String                                  @map("project_id")
-  profileId        String                                  @map("profile_id") @db.Uuid
-  diagnosisId      String                                  @map("diagnosis_id")
-  analyzedRevision Int                                     @map("analyzed_revision")
-  findingIndex     Int                                     @map("finding_index")
-  scopeKey         String                                  @map("scope_key")
-  section          ResumoAcademicoSection?
-  anchorText       String?                                 @map("anchor_text") @db.VarChar(500)
-  observation      String                                  @db.Text
-  rationale        String                                  @db.Text
-  suggestion       String?                                 @db.Text
-  decision         ResumoAcademicoScientificReviewDecision @default(pendente)
-  decisionNote     String?                                 @map("decision_note") @db.Text
-  creationOperationId String                               @unique @map("creation_operation_id")
-  decisionOperationId String?                              @unique @map("decision_operation_id")
-  createdAt        DateTime                                @default(now()) @map("created_at")
-  updatedAt        DateTime                                @updatedAt @map("updated_at")
-  decidedAt        DateTime?                               @map("decided_at")
-  project          Project                                 @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  profile          Profile                                 @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  diagnosis        ResumoAcademicoScientificDiagnosis      @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
+  id                  String                                  @id @default(cuid())
+  projectId           String                                  @map("project_id")
+  profileId           String                                  @map("profile_id") @db.Uuid
+  diagnosisId         String                                  @map("diagnosis_id")
+  analyzedRevision    Int                                     @map("analyzed_revision")
+  findingIndex        Int                                     @map("finding_index")
+  scopeKey            String                                  @map("scope_key")
+  section             ResumoAcademicoSection?
+  anchorText          String?                                 @map("anchor_text") @db.VarChar(500)
+  observation         String                                  @db.Text
+  rationale           String                                  @db.Text
+  suggestion          String?                                 @db.Text
+  decision            ResumoAcademicoScientificReviewDecision @default(pendente)
+  decisionNote        String?                                 @map("decision_note") @db.Text
+  creationOperationId String                                  @unique @map("creation_operation_id")
+  decisionOperationId String?                                 @unique @map("decision_operation_id")
+  createdAt           DateTime                                @default(now()) @map("created_at")
+  updatedAt           DateTime                                @updatedAt @map("updated_at")
+  decidedAt           DateTime?                               @map("decided_at")
+  project             Project                                 @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  profile             Profile                                 @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  diagnosis           ResumoAcademicoScientificDiagnosis      @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
 
   @@index([projectId, analyzedRevision])
   @@index([projectId, diagnosisId])

@@ -53,6 +53,13 @@ import {
   removeOwnedBibliographicReference,
   updateOwnedBibliographicReferenceNote,
 } from '../services/ResumoAcademicoBibliographicLibraryService'
+import {
+  BibliographicClaimError,
+  createOwnedBibliographicClaim,
+  listOwnedBibliographicClaims,
+  removeOwnedBibliographicClaim,
+  updateOwnedBibliographicClaim,
+} from '../services/ResumoAcademicoBibliographicClaimService'
 
 const ProjectParamsSchema = z.object({
   projectId: z.string().min(1).max(100),
@@ -130,6 +137,26 @@ const BibliographicReferenceCreateSchema = z.object({
 
 const BibliographicReferenceNoteSchema = z.object({
   note: z.string().trim().max(2_000),
+}).strict()
+
+const BibliographicClaimParamsSchema = ProjectParamsSchema.extend({
+  claimId: z.string().trim().min(1).max(120),
+}).strict()
+
+const BibliographicClaimCreateSchema = z.object({
+  referenceId: z.string().trim().min(1).max(120),
+  claim: z.string().trim().min(1).max(4_000),
+  note: z.string().trim().max(2_000).optional(),
+  assessmentState: z.enum(['fonte_localizada', 'pertinencia_em_avaliacao', 'analise_declarada', 'sustentacao_nao_confirmada']).optional(),
+  section: z.nativeEnum(ResumoAcademicoSection).optional(),
+  textVersionId: z.string().trim().min(1).max(120).optional(),
+  expectedRevision: z.number().int().nonnegative(),
+  operationId: z.string().trim().min(1).max(120),
+}).strict()
+
+const BibliographicClaimUpdateSchema = z.object({
+  note: z.string().trim().max(2_000).optional(),
+  assessmentState: z.enum(['fonte_localizada', 'pertinencia_em_avaliacao', 'analise_declarada', 'sustentacao_nao_confirmada']).optional(),
 }).strict()
 
 function getAuthenticatedProfileId(request: Request): string | null {
@@ -331,8 +358,79 @@ export class ResumoAcademicoController {
       const removed = await removeOwnedBibliographicReference(paramsResult.data.projectId, profileId, paramsResult.data.referenceId)
       if (!removed) return sendProjectNotFound(response)
       response.status(204).send()
-    } catch {
+    } catch (error) {
+      if (error instanceof BibliographicLibraryError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `BIBLIOGRAPHIC_${error.code}`, message: error.message } })
+        return
+      }
       response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_LIBRARY_FAILED', message: 'Não foi possível remover a referência.' } })
+    }
+  }
+
+  static async listBibliographicClaims(request: Request, response: Response): Promise<void> {
+    const project = await ResumoAcademicoController.requireOwnedResumoProject(request, response)
+    if (!project) return
+    const profileId = getAuthenticatedProfileId(request)
+    if (!profileId) return sendUnauthorized(response)
+    try {
+      const claims = await listOwnedBibliographicClaims(project.id, profileId)
+      if (!claims) return sendProjectNotFound(response)
+      response.status(200).json({ ok: true, claims })
+    } catch {
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_CLAIMS_FAILED', message: 'Não foi possível carregar as relações de fundamentação.' } })
+    }
+  }
+
+  static async createBibliographicClaim(request: Request, response: Response): Promise<void> {
+    const project = await ResumoAcademicoController.requireOwnedResumoProject(request, response)
+    if (!project) return
+    const profileId = getAuthenticatedProfileId(request)
+    const bodyResult = BibliographicClaimCreateSchema.safeParse(request.body)
+    if (!profileId) return sendUnauthorized(response)
+    if (!bodyResult.success) return sendValidationError(response)
+    try {
+      const claim = await createOwnedBibliographicClaim({ projectId: project.id, profileId, ...bodyResult.data })
+      if (!claim) return sendProjectNotFound(response)
+      response.status(201).json({ ok: true, claim })
+    } catch (error) {
+      if (error instanceof BibliographicClaimError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `BIBLIOGRAPHIC_CLAIM_${error.code}`, message: error.message } })
+        return
+      }
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_CLAIMS_FAILED', message: 'Não foi possível registrar a relação de fundamentação.' } })
+    }
+  }
+
+  static async updateBibliographicClaim(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    const paramsResult = BibliographicClaimParamsSchema.safeParse(request.params)
+    const bodyResult = BibliographicClaimUpdateSchema.safeParse(request.body)
+    if (!profileId) return sendUnauthorized(response)
+    if (!paramsResult.success || !bodyResult.success) return sendValidationError(response)
+    try {
+      const claim = await updateOwnedBibliographicClaim(paramsResult.data.projectId, profileId, paramsResult.data.claimId, bodyResult.data)
+      if (!claim) return sendProjectNotFound(response)
+      response.status(200).json({ ok: true, claim })
+    } catch (error) {
+      if (error instanceof BibliographicClaimError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `BIBLIOGRAPHIC_CLAIM_${error.code}`, message: error.message } })
+        return
+      }
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_CLAIMS_FAILED', message: 'Não foi possível atualizar a relação de fundamentação.' } })
+    }
+  }
+
+  static async removeBibliographicClaim(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    const paramsResult = BibliographicClaimParamsSchema.safeParse(request.params)
+    if (!profileId) return sendUnauthorized(response)
+    if (!paramsResult.success) return sendValidationError(response)
+    try {
+      const removed = await removeOwnedBibliographicClaim(paramsResult.data.projectId, profileId, paramsResult.data.claimId)
+      if (!removed) return sendProjectNotFound(response)
+      response.status(204).send()
+    } catch {
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_CLAIMS_FAILED', message: 'Não foi possível remover a relação de fundamentação.' } })
     }
   }
 

@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   referenceUpdateMany: vi.fn(),
   referenceFindFirst: vi.fn(),
   referenceDeleteMany: vi.fn(),
+  claimCount: vi.fn(),
   transaction: vi.fn(),
   byDoi: vi.fn(),
 }))
@@ -24,6 +25,7 @@ vi.mock('../../src/lib/prisma', () => ({
       findFirst: mocks.referenceFindFirst,
       deleteMany: mocks.referenceDeleteMany,
     },
+    resumoAcademicoBibliographicClaim: { count: mocks.claimCount },
     $transaction: mocks.transaction,
   },
 }))
@@ -61,6 +63,7 @@ describe('biblioteca bibliográfica do Resumo Acadêmico', () => {
   beforeEach(() => {
     for (const mock of Object.values(mocks)) mock.mockReset()
     mocks.projectFindFirst.mockResolvedValue({ id: 'project-1' })
+    mocks.claimCount.mockResolvedValue(0)
     mocks.transaction.mockImplementation(async (operation: (tx: unknown) => Promise<unknown>) => operation({
       project: { findFirst: vi.fn().mockResolvedValue({ id: 'project-1' }) },
       resumoAcademicoBibliographicReference: {

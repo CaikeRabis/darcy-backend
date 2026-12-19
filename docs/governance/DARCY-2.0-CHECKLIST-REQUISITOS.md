@@ -200,3 +200,25 @@ IA real ou dados de pesquisadores.
 D08 permanece `IMPLEMENTADO, NÃO HOMOLOGADO`; D11 permanece sem conclusão
 porque a referência ainda não é evidência de conteúdo e o vínculo ao
 diagnóstico/contexto científico requer etapa posterior.
+
+### Evidência F24 — 18/12/2026
+
+Foi acrescentado o vínculo explícito, autenticado e por projeto entre uma
+referência bibliográfica selecionada e uma afirmação/pergunta registrada pelo
+pesquisador. A relação preserva nota opcional, seção, estado conservador da
+avaliação (`fonte_localizada`, `pertinencia_em_avaliacao`,
+`analise_declarada` ou `sustentacao_nao_confirmada`), revisão do progresso e
+eventual versão textual, sem declarar autoria exclusiva, relevância científica
+ou sustentação como fatos comprovados. `operationId` fornece idempotência;
+revisão obsoleta retorna 409; ownership e isolamento A/B são verificados antes
+da leitura/escrita. Referências com relações não podem ser removidas
+silenciosamente.
+
+A interface só cria a relação por ação explícita, permite editar o estado,
+exibe carregamento/erro/vazio e não altera o texto do projeto. A migration é
+aditiva e foi validada apenas em PostgreSQL descartável; não foi aplicada a
+ambiente remoto. Vitest backend/frontend, typecheck, builds, lint e Playwright
+local com fixtures determinísticas passaram. D08 permanece `IMPLEMENTADO, NÃO
+HOMOLOGADO`; D10 permanece sem política de retenção; D11 segue `IMPLEMENTADO,
+NÃO HOMOLOGADO`, pois a relação autoral ainda não é prova de conteúdo nem
+substitui validação humana ou integração automática com diagnóstico/eventos.

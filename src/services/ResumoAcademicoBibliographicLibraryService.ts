@@ -12,7 +12,7 @@ const NoteSchema = z.string().trim().max(BIBLIOGRAPHIC_NOTE_MAX_LENGTH)
 
 export class BibliographicLibraryError extends Error {
   constructor(
-    public readonly code: 'NOT_FOUND' | 'DOI_REQUIRED' | 'INVALID_NOTE' | 'DUPLICATE',
+    public readonly code: 'NOT_FOUND' | 'DOI_REQUIRED' | 'INVALID_NOTE' | 'DUPLICATE' | 'REFERENCE_IN_USE',
     message: string,
     public readonly statusCode = 400,
   ) {
@@ -246,6 +246,10 @@ export async function removeOwnedBibliographicReference(
   profileId: string,
   referenceId: string,
 ): Promise<boolean> {
+  const claimCount = await prisma.resumoAcademicoBibliographicClaim.count({ where: { referenceId, projectId, profileId } })
+  if (claimCount > 0) {
+    throw new BibliographicLibraryError('REFERENCE_IN_USE', 'Remova primeiro as relações de fundamentação desta referência.', 409)
+  }
   const result = await prisma.resumoAcademicoBibliographicReference.deleteMany({ where: { id: referenceId, projectId, profileId } })
   return result.count > 0
 }

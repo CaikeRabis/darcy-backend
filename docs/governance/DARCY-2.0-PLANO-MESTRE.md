@@ -322,6 +322,24 @@ remota. D08 segue
 `IMPLEMENTADO, NÃO HOMOLOGADO`; D11 não é concluído porque o vínculo a
 diagnósticos/contexto científico e a validação humana permanecem pendentes.
 
+## Registro F24 — vínculo autoral de fundamentação — 18/12/2026
+
+O Resumo Acadêmico passou a oferecer uma relação explícita entre referência
+selecionada e afirmação/pergunta registrada pelo pesquisador. O backend valida
+sessão, perfil, ownership, tipo de projeto e `expectedRevision`; persiste a
+relação com estado conservador, seção, revisão do progresso, eventual versão
+textual e `operationId` idempotente. A relação pode ser consultada, atualizada
+ou removida autenticadamente. Uma referência relacionada não é apagada de
+forma silenciosa, e uma revisão obsoleta produz 409 sem criar vínculo.
+
+O frontend carrega essas relações separadamente, apresenta estados de
+carregamento, vazio e erro, permite vinculação e edição de avaliação e deixa
+claro que a operação não altera o texto do resumo. Nenhuma busca automática,
+revisão de literatura, citação ou chamada de IA foi ativada. A migration é
+aditiva e foi exercitada somente em PostgreSQL descartável; Alpha, E2E remoto e
+produção permaneceram intocados. D08 e D11 continuam sem homologação humana;
+D10 não é concluído, pois retenção e consentimento da memória seguem pendentes.
+
 ## Roadmap sem autorização automática
 
 1. **Etapa 1 — Base técnica e científica:** F01–F11, persistência,
