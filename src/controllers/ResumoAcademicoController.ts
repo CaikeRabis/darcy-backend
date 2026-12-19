@@ -69,6 +69,7 @@ import {
   type BibliographicEvidenceAssessment,
 } from '../services/ResumoAcademicoBibliographicEvidenceService'
 import { getOwnedResumoAcademicoBibliographicContext } from '../services/ResumoAcademicoBibliographicContextService'
+import { getOwnedResumoAcademicoCriticalReview } from '../services/ResumoAcademicoCriticalReviewService'
 
 const ProjectParamsSchema = z.object({
   projectId: z.string().min(1).max(100),
@@ -434,6 +435,20 @@ export class ResumoAcademicoController {
       response.status(200).json({ ok: true, context })
     } catch {
       response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_CONTEXT_FAILED', message: 'Não foi possível carregar a memória bibliográfica contextual.' } })
+    }
+  }
+
+  static async getBibliographicCriticalReview(request: Request, response: Response): Promise<void> {
+    const project = await ResumoAcademicoController.requireOwnedResumoProject(request, response)
+    if (!project) return
+    const profileId = getAuthenticatedProfileId(request)
+    if (!profileId) return sendUnauthorized(response)
+    try {
+      const review = await getOwnedResumoAcademicoCriticalReview(project.id, profileId)
+      if (!review) return sendProjectNotFound(response)
+      response.status(200).json({ ok: true, review })
+    } catch {
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_CRITICAL_REVIEW_FAILED', message: 'Não foi possível carregar a revisão crítica guiada.' } })
     }
   }
 

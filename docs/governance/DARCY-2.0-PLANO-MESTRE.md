@@ -415,3 +415,26 @@ Escolher entre: (a) preparar os gates operacionais do Alpha com acesso
 administrativo protegido; (b) priorizar mitigação/atualização das dependências;
 ou (c) continuar desenvolvimento científico sem publicação. Nenhuma opção é
 executada automaticamente por este documento.
+## Registro F27 — revisão crítica guiada por evidências — 19/12/2026
+
+A Matriz de Evidências passou a oferecer uma consulta autenticada e somente
+leitura que organiza perguntas de reflexão para cada relação entre afirmação,
+referência e evidência. A orientação cobre correspondência temática, natureza
+do registro, alcance metodológico, limitações/contrapontos e decisão autoral.
+Quando os dados são insuficientes, a pergunta é geral e identificada como tal;
+nenhuma situação é convertida em validação, pontuação ou diagnóstico científico.
+
+O serviço reutiliza o contexto bibliográfico e os controles de ownership
+existentes. A rota não persiste alterações, não cria eventos ou versões, não
+envia dados a providers e não altera D04, D06, D11 ou o texto do pesquisador.
+O Insight apresenta apenas contagens separadas e observáveis de pendências, e o
+Workspace mantém a navegação para a referência e a avaliação autoral existente.
+
+Os cenários F19 A–J são referência para a próxima avaliação humana; não houve
+recrutamento, coleta real ou simulação de aprovação humana nesta etapa. O
+protocolo foi complementado com utilidade das perguntas, clareza da distinção
+entre evidência e interpretação, identificação de limitações, preservação de
+autoria e risco de orientação enganosa. A implementação foi validada apenas
+localmente com fixtures determinísticas; Alpha, E2E remoto, migrations e IA
+real permanecem intocados. D10 continua pendente de retenção, exclusão,
+exportação, transferência e consentimento.

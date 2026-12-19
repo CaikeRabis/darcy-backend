@@ -266,3 +266,30 @@ PostgreSQL descartável, typechecks, build, lint e testes frontend foram
 validados. D07 recebe apenas os indicadores observáveis; D08 e D11 continuam
 `IMPLEMENTADO, NÃO HOMOLOGADO`; D10 permanece sem política de retenção,
 exclusão e consentimento aprovada.
+D04, D06, D07, D08 e D11 recebem apenas integração técnica local. D10 continua
+pendente quanto a retenção, exclusão, exportação, transferência e consentimento;
+a revisão crítica não está autorizada no Alpha ou em produção sem homologação
+humana e decisão de governança.
+
+### Evidência F27 — 19/12/2026
+
+Foi integrada uma revisão crítica guiada, somente leitura, sobre as relações
+entre afirmação, referência e evidência já registradas. O serviço contextualiza
+perguntas em cinco dimensões — correspondência temática, natureza da evidência,
+alcance metodológico, limitações/contrapontos e decisão autoral — sem inferir
+validade científica, autoria exclusiva ou leitura integral de publicações.
+
+Ownership, autenticação, tipo de projeto e revisão persistida continuam sendo
+resolvidos pelos serviços existentes. A rota não cria entidades, versões,
+eventos ou alterações de progresso; não chama provedores externos e não altera
+diagnósticos D04, decisões D06, evidências D11 ou textos do pesquisador. Estados
+como ausência de evidência, análise pendente, inconclusão, contraponto e
+registro obsoleto são apresentados como pendências observáveis, nunca como
+pontuação ou erro científico.
+
+O Workspace e o Insight exibem as perguntas e contagens separadamente, com
+limitações explícitas. Vitest backend/frontend, typechecks, build, lint e
+Playwright local com fixtures determinísticas devem ser registrados junto ao
+commit F27; nenhuma migration, IA real, banco remoto ou validação humana foi
+executada. O protocolo F19 foi ampliado para avaliar utilidade, distinção entre
+evidência e interpretação, limitações, autoria e risco de orientação enganosa.

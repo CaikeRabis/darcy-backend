@@ -29,3 +29,14 @@ Ainda é necessário aprovar política de retenção, exclusão de projeto, expo
 transferência para terceiros, consentimento informado e eventual avaliação ética.
 Até essa aprovação, a funcionalidade permanece restrita à maturação local e não
 está autorizada para Alpha ou produção.
+## Controles adicionais da F27
+
+- A revisão crítica lê somente os metadados, relações e avaliações já
+  persistidos no projeto autenticado; não armazena novas respostas ou
+  classificações.
+- Perguntas e contagens são derivadas localmente, sem leitura integral de
+  publicações e sem envio do contexto a providers externos.
+- A ausência de evidência, a inconclusão e o contraponto permanecem estados
+  declarados pelo pesquisador, não conclusões do sistema.
+- A interface não altera texto, progresso, histórico, versões ou decisões sem
+  ação explícita pelos mecanismos já existentes.

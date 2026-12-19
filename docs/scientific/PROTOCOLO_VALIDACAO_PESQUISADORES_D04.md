@@ -99,3 +99,21 @@ node scripts/analyze-d04-pilot-f19.mjs tests/fixtures/d04PilotF19.synthetic-eval
 Nenhuma sessão com pesquisadores, recrutamento, coleta de dados reais ou
 chamada de IA foi realizada nesta etapa. Qualquer estudo formal deve definir
 consentimento, privacidade e eventual avaliação ética antes da coleta.
+## Complemento F27 — revisão crítica guiada
+
+Para cada relação entre afirmação, referência e evidência, o avaliador deve
+indicar se as perguntas ajudam a examinar, sem substituir seu julgamento:
+
+- correspondência temática entre a afirmação e o material registrado;
+- natureza declarada da evidência, sem exigir uma classificação inventada;
+- alcance metodológico e possíveis extrapolações;
+- limitações, contrapontos e interpretações alternativas;
+- decisão autoral sobre manter, revisar, reexaminar ou buscar fundamentação.
+
+Registrar separadamente utilidade, clareza, facilidade de localizar a fonte,
+capacidade de identificar limitações, preservação da autoria e risco de
+orientação enganosa. Uma resposta positiva mede a experiência do instrumento,
+não comprova a afirmação nem a validade científica da publicação. Não coletar
+texto integral de artigos, dados identificáveis desnecessários ou decisões
+automáticas; qualquer orientação inadequada deve ser revisada por referência
+humana independente antes de conclusões sobre eficácia.
