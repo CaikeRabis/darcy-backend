@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   progressFindUnique: vi.fn(),
   referenceFindMany: vi.fn(),
   claimFindMany: vi.fn(),
+  evidenceFindMany: vi.fn(),
 }))
 
 vi.mock('../../src/lib/prisma', () => ({
@@ -13,6 +14,7 @@ vi.mock('../../src/lib/prisma', () => ({
     resumoAcademicoProgress: { findUnique: mocks.progressFindUnique },
     resumoAcademicoBibliographicReference: { findMany: mocks.referenceFindMany },
     resumoAcademicoBibliographicClaim: { findMany: mocks.claimFindMany },
+    resumoAcademicoBibliographicEvidence: { findMany: mocks.evidenceFindMany },
   },
 }))
 
@@ -37,13 +39,14 @@ describe('memória bibliográfica contextual', () => {
     mocks.progressFindUnique.mockResolvedValue({ revision: 3 })
     mocks.referenceFindMany.mockResolvedValue([reference])
     mocks.claimFindMany.mockResolvedValue([claim])
+    mocks.evidenceFindMany.mockResolvedValue([])
   })
 
   it('retorna projeto sem referências sem inferir deficiência científica', async () => {
     mocks.referenceFindMany.mockResolvedValue([])
     mocks.claimFindMany.mockResolvedValue([])
     const context = await getOwnedResumoAcademicoBibliographicContext('project-1', 'profile-1')
-    expect(context?.summary).toEqual({ referenceCount: 0, claimCount: 0, pendingAssessmentCount: 0, unconfirmedSupportCount: 0, staleClaimCount: 0, unlinkedReferenceCount: 0 })
+    expect(context?.summary).toEqual({ referenceCount: 0, claimCount: 0, pendingAssessmentCount: 0, unconfirmedSupportCount: 0, staleClaimCount: 0, unlinkedReferenceCount: 0, evidenceCount: 0, evidenceInAnalysisCount: 0, possibleSupportCount: 0, possibleCounterpointCount: 0, inconclusiveCount: 0, staleEvidenceCount: 0 })
     expect(context?.limitations).toHaveLength(3)
   })
 

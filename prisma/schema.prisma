@@ -64,6 +64,15 @@ enum ResumoAcademicoBibliographicAssessmentState {
   sustentacao_nao_confirmada
 }
 
+/// Avaliação declarada pelo pesquisador sobre uma evidência registrada.
+/// Não representa validação científica independente.
+enum ResumoAcademicoBibliographicEvidenceAssessment {
+  em_analise
+  possivel_apoio
+  possivel_contraponto
+  inconclusiva
+}
+
 model Profile {
   /// UUID correspondente a auth.users.id, gerenciado pelo Supabase Auth.
   id                      String                                  @id @db.Uuid
@@ -74,6 +83,7 @@ model Profile {
   scientificReviews       ResumoAcademicoScientificReview[]
   bibliographicReferences ResumoAcademicoBibliographicReference[]
   bibliographicClaims     ResumoAcademicoBibliographicClaim[]
+  bibliographicEvidences   ResumoAcademicoBibliographicEvidence[]
   createdAt               DateTime                                @default(now()) @map("created_at")
   updatedAt               DateTime                                @updatedAt @map("updated_at")
 
@@ -94,6 +104,7 @@ model Project {
   resumoAcademicoScientificReviews   ResumoAcademicoScientificReview[]
   bibliographicReferences            ResumoAcademicoBibliographicReference[]
   bibliographicClaims                ResumoAcademicoBibliographicClaim[]
+  bibliographicEvidences             ResumoAcademicoBibliographicEvidence[]
   createdAt                          DateTime                                @default(now()) @map("created_at")
   updatedAt                          DateTime                                @updatedAt @map("updated_at")
 
@@ -128,6 +139,7 @@ model ResumoAcademicoBibliographicReference {
   project              Project                             @relation(fields: [projectId], references: [id], onDelete: Cascade)
   profile              Profile                             @relation(fields: [profileId], references: [id], onDelete: Cascade)
   claims               ResumoAcademicoBibliographicClaim[]
+  evidences            ResumoAcademicoBibliographicEvidence[]
 
   @@unique([projectId, sourceKey])
   @@index([projectId, createdAt])
@@ -153,6 +165,7 @@ model ResumoAcademicoBibliographicClaim {
   profile          Profile                                     @relation(fields: [profileId], references: [id], onDelete: Cascade)
   reference        ResumoAcademicoBibliographicReference       @relation(fields: [referenceId], references: [id], onDelete: Restrict)
   textVersion      ResumoAcademicoTextVersion?                 @relation(fields: [textVersionId], references: [id], onDelete: SetNull)
+  evidences        ResumoAcademicoBibliographicEvidence[]
   createdAt        DateTime                                    @default(now()) @map("created_at")
   updatedAt        DateTime                                    @updatedAt @map("updated_at")
 
@@ -160,6 +173,40 @@ model ResumoAcademicoBibliographicClaim {
   @@index([projectId, referenceId])
   @@index([profileId])
   @@map("resumo_academico_bibliographic_claims")
+}
+
+/// Elemento específico de uma publicação registrado e interpretado pelo
+/// pesquisador. O conteúdo não é importado automaticamente nem tratado como
+/// instrução do sistema ou validação científica independente.
+model ResumoAcademicoBibliographicEvidence {
+  id                 String                                      @id @default(cuid())
+  projectId          String                                      @map("project_id")
+  profileId          String                                      @map("profile_id") @db.Uuid
+  referenceId        String                                      @map("reference_id")
+  claimId            String                                      @map("claim_id")
+  publicationSection String?                                     @map("publication_section") @db.VarChar(160)
+  location           String?                                     @db.VarChar(160)
+  paraphrase         String                                      @db.Text
+  excerpt            String?                                     @db.Text
+  interpretation     String                                      @db.Text
+  limitation         String?                                     @db.Text
+  assessment         ResumoAcademicoBibliographicEvidenceAssessment @default(em_analise)
+  textVersionId      String?                                     @map("text_version_id")
+  progressRevision   Int                                         @map("progress_revision")
+  operationId        String                                      @unique @map("operation_id")
+  project            Project                                     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  profile            Profile                                     @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  reference          ResumoAcademicoBibliographicReference       @relation(fields: [referenceId], references: [id], onDelete: Restrict)
+  claim              ResumoAcademicoBibliographicClaim           @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  textVersion        ResumoAcademicoTextVersion?                 @relation(fields: [textVersionId], references: [id], onDelete: SetNull)
+  createdAt          DateTime                                    @default(now()) @map("created_at")
+  updatedAt          DateTime                                    @updatedAt @map("updated_at")
+
+  @@index([projectId, createdAt])
+  @@index([projectId, claimId])
+  @@index([projectId, referenceId])
+  @@index([profileId])
+  @@map("resumo_academico_bibliographic_evidences")
 }
 
 model ResumoAcademicoProgress {
@@ -216,6 +263,7 @@ model ResumoAcademicoTextVersion {
   sourceEvent         ResumoAcademicoHistoryEvent?         @relation(fields: [sourceEventId], references: [id], onDelete: SetNull)
   scientificDiagnoses ResumoAcademicoScientificDiagnosis[]
   bibliographicClaims ResumoAcademicoBibliographicClaim[]
+  bibliographicEvidences ResumoAcademicoBibliographicEvidence[]
   createdAt           DateTime                             @default(now()) @map("created_at")
 
   @@unique([projectId, scopeKey, versionNumber])

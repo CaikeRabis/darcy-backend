@@ -241,3 +241,28 @@ descartável, regressões frontend, typechecks, builds, lint e Playwright
 desktop/mobile foram aprovados. D07 recebe integração técnica local; D08 e
 D11 continuam `IMPLEMENTADO, NÃO HOMOLOGADO`; D10 permanece sem política de
 retenção e consentimento integral.
+
+### Evidência F26 — 19/12/2026
+
+Foi criada a Matriz de Evidências Científicas como extensão aditiva da
+biblioteca e das relações bibliográficas existentes. Cada registro exige uma
+associação autenticada entre projeto, referência e afirmação, preserva seção,
+localização, paráfrase autoral, trecho curto opcional, interpretação,
+limitação, avaliação declarada, revisão/versão e datas. `operationId` garante
+idempotência; limites de tamanho reduzem o risco de armazenar passagens
+protegidas extensas; conteúdo é tratado como texto, nunca como instrução.
+
+Ownership, tipo de projeto, referência cruzada e revisão obsoleta são
+verificados no backend. A avaliação (`em_analise`, `possivel_apoio`,
+`possivel_contraponto`, `inconclusiva`) descreve somente a leitura do
+pesquisador e não comprova a publicação ou a fundamentação científica.
+Evidências de revisões anteriores permanecem preservadas e sinalizadas.
+
+O Insight exibe apenas contagens reais de evidências por avaliação e revisão,
+sem nota de qualidade ou inferência de deficiência. O contexto F25 foi
+ampliado em modo somente leitura; não há envio automático a providers, novos
+diagnósticos ou alteração automática do texto. Vitest, rotas, Prisma,
+PostgreSQL descartável, typechecks, build, lint e testes frontend foram
+validados. D07 recebe apenas os indicadores observáveis; D08 e D11 continuam
+`IMPLEMENTADO, NÃO HOMOLOGADO`; D10 permanece sem política de retenção,
+exclusão e consentimento aprovada.

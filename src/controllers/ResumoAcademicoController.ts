@@ -60,6 +60,14 @@ import {
   removeOwnedBibliographicClaim,
   updateOwnedBibliographicClaim,
 } from '../services/ResumoAcademicoBibliographicClaimService'
+import {
+  BibliographicEvidenceError,
+  createOwnedBibliographicEvidence,
+  listOwnedBibliographicEvidences,
+  removeOwnedBibliographicEvidence,
+  updateOwnedBibliographicEvidence,
+  type BibliographicEvidenceAssessment,
+} from '../services/ResumoAcademicoBibliographicEvidenceService'
 import { getOwnedResumoAcademicoBibliographicContext } from '../services/ResumoAcademicoBibliographicContextService'
 
 const ProjectParamsSchema = z.object({
@@ -160,6 +168,39 @@ const BibliographicClaimUpdateSchema = z.object({
   assessmentState: z.enum(['fonte_localizada', 'pertinencia_em_avaliacao', 'analise_declarada', 'sustentacao_nao_confirmada']).optional(),
 }).strict()
 
+const BibliographicEvidenceParamsSchema = ProjectParamsSchema.extend({
+  evidenceId: z.string().trim().min(1).max(120),
+}).strict()
+
+const BibliographicEvidenceQuerySchema = z.object({
+  claimId: z.string().trim().min(1).max(120).optional(),
+}).strict()
+
+const BibliographicEvidenceCreateSchema = z.object({
+  referenceId: z.string().trim().min(1).max(120),
+  publicationSection: z.string().trim().max(160).optional(),
+  location: z.string().trim().max(160).optional(),
+  paraphrase: z.string().trim().min(1).max(4_000),
+  excerpt: z.string().trim().max(1_000).optional(),
+  interpretation: z.string().trim().min(1).max(4_000),
+  limitation: z.string().trim().max(2_000).optional(),
+  assessment: z.enum(['em_analise', 'possivel_apoio', 'possivel_contraponto', 'inconclusiva']).optional(),
+  textVersionId: z.string().trim().min(1).max(120).optional(),
+  expectedRevision: z.number().int().nonnegative(),
+  operationId: z.string().trim().min(1).max(120),
+}).strict()
+
+const BibliographicEvidenceUpdateSchema = z.object({
+  publicationSection: z.string().trim().max(160).optional(),
+  location: z.string().trim().max(160).optional(),
+  paraphrase: z.string().trim().min(1).max(4_000).optional(),
+  excerpt: z.string().trim().max(1_000).optional(),
+  interpretation: z.string().trim().min(1).max(4_000).optional(),
+  limitation: z.string().trim().max(2_000).optional(),
+  assessment: z.enum(['em_analise', 'possivel_apoio', 'possivel_contraponto', 'inconclusiva']).optional(),
+  expectedRevision: z.number().int().nonnegative(),
+}).strict()
+
 function getAuthenticatedProfileId(request: Request): string | null {
   return request.authUser?.id ?? null
 }
@@ -241,7 +282,7 @@ function sendScientificReviewConflict(response: Response, message = 'A observaç
 export class ResumoAcademicoController {
   private static async requireOwnedResumoProject(request: Request, response: Response): Promise<{ id: string } | null> {
     const profileId = getAuthenticatedProfileId(request)
-    const paramsResult = ProjectParamsSchema.safeParse(request.params)
+    const paramsResult = ProjectParamsSchema.safeParse({ projectId: request.params.projectId })
     if (!profileId || !paramsResult.success) {
       if (!profileId) sendUnauthorized(response)
       else sendValidationError(response)
@@ -446,6 +487,80 @@ export class ResumoAcademicoController {
       response.status(204).send()
     } catch {
       response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_CLAIMS_FAILED', message: 'Não foi possível remover a relação de fundamentação.' } })
+    }
+  }
+
+  static async listBibliographicEvidences(request: Request, response: Response): Promise<void> {
+    const project = await ResumoAcademicoController.requireOwnedResumoProject(request, response)
+    if (!project) return
+    const profileId = getAuthenticatedProfileId(request)
+    const queryResult = BibliographicEvidenceQuerySchema.safeParse(request.query)
+    if (!profileId || !queryResult.success) return sendValidationError(response)
+    try {
+      const evidences = await listOwnedBibliographicEvidences(project.id, profileId, queryResult.data.claimId)
+      if (!evidences) return sendProjectNotFound(response)
+      response.status(200).json({ ok: true, evidences })
+    } catch {
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_EVIDENCES_FAILED', message: 'Não foi possível carregar as evidências bibliográficas.' } })
+    }
+  }
+
+  static async createBibliographicEvidence(request: Request, response: Response): Promise<void> {
+    const project = await ResumoAcademicoController.requireOwnedResumoProject(request, response)
+    if (!project) return
+    const profileId = getAuthenticatedProfileId(request)
+    const paramsResult = BibliographicClaimParamsSchema.safeParse(request.params)
+    const bodyResult = BibliographicEvidenceCreateSchema.safeParse(request.body)
+    if (!profileId) return sendUnauthorized(response)
+    if (!paramsResult.success || !bodyResult.success) return sendValidationError(response)
+    try {
+      const evidence = await createOwnedBibliographicEvidence({ projectId: project.id, profileId, claimId: paramsResult.data.claimId, ...bodyResult.data })
+      if (!evidence) return sendProjectNotFound(response)
+      response.status(201).json({ ok: true, evidence })
+    } catch (error) {
+      if (error instanceof BibliographicEvidenceError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `BIBLIOGRAPHIC_EVIDENCE_${error.code}`, message: error.message } })
+        return
+      }
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_EVIDENCES_FAILED', message: 'Não foi possível registrar a evidência bibliográfica.' } })
+    }
+  }
+
+  static async updateBibliographicEvidence(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    const paramsResult = BibliographicEvidenceParamsSchema.safeParse(request.params)
+    const bodyResult = BibliographicEvidenceUpdateSchema.safeParse(request.body)
+    if (!profileId) return sendUnauthorized(response)
+    if (!paramsResult.success || !bodyResult.success) return sendValidationError(response)
+    try {
+      const evidence = await updateOwnedBibliographicEvidence({ projectId: paramsResult.data.projectId, profileId, evidenceId: paramsResult.data.evidenceId, ...bodyResult.data })
+      if (!evidence) return sendProjectNotFound(response)
+      response.status(200).json({ ok: true, evidence })
+    } catch (error) {
+      if (error instanceof BibliographicEvidenceError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `BIBLIOGRAPHIC_EVIDENCE_${error.code}`, message: error.message } })
+        return
+      }
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_EVIDENCES_FAILED', message: 'Não foi possível atualizar a evidência bibliográfica.' } })
+    }
+  }
+
+  static async removeBibliographicEvidence(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    const paramsResult = BibliographicEvidenceParamsSchema.safeParse(request.params)
+    const bodyResult = z.object({ expectedRevision: z.number().int().nonnegative() }).strict().safeParse(request.body)
+    if (!profileId) return sendUnauthorized(response)
+    if (!paramsResult.success || !bodyResult.success) return sendValidationError(response)
+    try {
+      const removed = await removeOwnedBibliographicEvidence(paramsResult.data.projectId, profileId, paramsResult.data.evidenceId, bodyResult.data.expectedRevision)
+      if (!removed) return sendProjectNotFound(response)
+      response.status(204).send()
+    } catch (error) {
+      if (error instanceof BibliographicEvidenceError) {
+        response.status(error.statusCode).json({ ok: false, error: { code: `BIBLIOGRAPHIC_EVIDENCE_${error.code}`, message: error.message } })
+        return
+      }
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_EVIDENCES_FAILED', message: 'Não foi possível remover a evidência bibliográfica.' } })
     }
   }
 

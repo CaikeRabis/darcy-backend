@@ -359,6 +359,29 @@ além de Vitest, typechecks, build, lint e Playwright local. D07 recebeu uma
 seção técnica de fundamentação; D08/D11 seguem sem homologação humana e D10
 continua pendente quanto a retenção, consentimento e política de transferência.
 
+## Registro F26 — matriz de evidências científicas — 19/12/2026
+
+A biblioteca bibliográfica passou a aceitar registros de evidências vinculados
+a uma relação e referência do próprio projeto. A persistência é aditiva e
+preserva proveniência, localização, paráfrase, trecho curto opcional,
+interpretação, limitação, avaliação autoral, revisão/versão e datas. O backend
+impõe ownership, integridade entre projeto/referência/afirmação, limites de
+conteúdo, idempotência por `operationId` e bloqueio de revisão obsoleta. A
+remoção é explícita; não há descarte silencioso de registros.
+
+A interface mantém a autoria do pesquisador, renderiza conteúdo externo como
+texto e permite registrar, editar e remover evidências. O Insight apresenta
+contagens observáveis de estados autorais e de revisões anteriores, sem
+pontuação ou certificação científica. O contrato contextual F25 reconhece as
+evidências somente em leitura, sem prompts, providers, diagnósticos novos ou
+citações automáticas. A migration foi testada apenas em PostgreSQL descartável
+com isolamento e cleanup sintético.
+
+D07 recebeu a integração técnica dos indicadores; D08 permanece implementado
+sem homologação externa; D11 permanece sem validação científica independente;
+D10 continua pendente de retenção, exclusão, transferência e consentimento.
+Não há autorização para ativar a Matriz no Alpha ou em produção.
+
 ## Roadmap sem autorização automática
 
 1. **Etapa 1 — Base técnica e científica:** F01–F11, persistência,
