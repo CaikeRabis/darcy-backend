@@ -28,6 +28,7 @@ router.get('/:projectId/scientific-reviews', requireAuth, requireProfile, Resumo
 router.get('/:projectId/literature/search', requireAuth, requireProfile, ResumoAcademicoController.searchLiterature)
 router.get('/:projectId/literature/doi', requireAuth, requireProfile, ResumoAcademicoController.getLiteratureByDoi)
 router.get('/:projectId/literature', requireAuth, requireProfile, ResumoAcademicoController.listBibliographicReferences)
+router.get('/:projectId/literature/context', requireAuth, requireProfile, ResumoAcademicoController.getBibliographicContext)
 router.post('/:projectId/literature', requireAuth, requireProfile, ResumoAcademicoController.addBibliographicReference)
 router.patch('/:projectId/literature/:referenceId', requireAuth, requireProfile, ResumoAcademicoController.updateBibliographicReferenceNote)
 router.delete('/:projectId/literature/:referenceId', requireAuth, requireProfile, ResumoAcademicoController.removeBibliographicReference)

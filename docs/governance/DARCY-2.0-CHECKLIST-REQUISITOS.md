@@ -222,3 +222,22 @@ local com fixtures determinísticas passaram. D08 permanece `IMPLEMENTADO, NÃO
 HOMOLOGADO`; D10 permanece sem política de retenção; D11 segue `IMPLEMENTADO,
 NÃO HOMOLOGADO`, pois a relação autoral ainda não é prova de conteúdo nem
 substitui validação humana ou integração automática com diagnóstico/eventos.
+
+### Evidência F25 — 18/12/2026
+
+Foi criado um contrato autenticado de memória bibliográfica contextual, sem
+duplicar os registros F23/F24. A consulta reúne referências selecionadas,
+relações declaradas, notas autorais, estados de avaliação, fonte dos
+metadados, DOI, revisão/versão associada, datas e limitações explícitas.
+Ownership é verificado antes das consultas, a quantidade é limitada e relações
+anteriores à revisão atual são marcadas como potencialmente obsoletas sem
+serem transferidas ou apagadas.
+
+O DARCY Insight passou a exibir somente contagens observáveis, pendências de
+avaliação, relações sem sustentação confirmada e relações de revisão anterior.
+Não há pontuação, percentual de qualidade, inferência de deficiência ou envio
+automático do contexto a provedores de IA. Testes unitários, rotas, PostgreSQL
+descartável, regressões frontend, typechecks, builds, lint e Playwright
+desktop/mobile foram aprovados. D07 recebe integração técnica local; D08 e
+D11 continuam `IMPLEMENTADO, NÃO HOMOLOGADO`; D10 permanece sem política de
+retenção e consentimento integral.

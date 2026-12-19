@@ -60,6 +60,7 @@ import {
   removeOwnedBibliographicClaim,
   updateOwnedBibliographicClaim,
 } from '../services/ResumoAcademicoBibliographicClaimService'
+import { getOwnedResumoAcademicoBibliographicContext } from '../services/ResumoAcademicoBibliographicContextService'
 
 const ProjectParamsSchema = z.object({
   projectId: z.string().min(1).max(100),
@@ -378,6 +379,20 @@ export class ResumoAcademicoController {
       response.status(200).json({ ok: true, claims })
     } catch {
       response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_CLAIMS_FAILED', message: 'Não foi possível carregar as relações de fundamentação.' } })
+    }
+  }
+
+  static async getBibliographicContext(request: Request, response: Response): Promise<void> {
+    const project = await ResumoAcademicoController.requireOwnedResumoProject(request, response)
+    if (!project) return
+    const profileId = getAuthenticatedProfileId(request)
+    if (!profileId) return sendUnauthorized(response)
+    try {
+      const context = await getOwnedResumoAcademicoBibliographicContext(project.id, profileId)
+      if (!context) return sendProjectNotFound(response)
+      response.status(200).json({ ok: true, context })
+    } catch {
+      response.status(500).json({ ok: false, error: { code: 'BIBLIOGRAPHIC_CONTEXT_FAILED', message: 'Não foi possível carregar a memória bibliográfica contextual.' } })
     }
   }
 

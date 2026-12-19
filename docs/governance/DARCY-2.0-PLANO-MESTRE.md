@@ -340,6 +340,25 @@ aditiva e foi exercitada somente em PostgreSQL descartável; Alpha, E2E remoto e
 produção permaneceram intocados. D08 e D11 continuam sem homologação humana;
 D10 não é concluído, pois retenção e consentimento da memória seguem pendentes.
 
+## Registro F25 — memória bibliográfica contextual — 18/12/2026
+
+Foi disponibilizada uma consulta autenticada e somente leitura sobre a
+biblioteca e os vínculos de fundamentação do próprio projeto. O contrato
+retorna metadados bibliográficos, relações declaradas, notas autorais, estados
+conservadores, DOI, seção/versão, revisão de progresso, datas e limitações.
+Ownership, tipo de projeto e limites de quantidade são verificados no backend;
+conteúdo externo permanece texto não confiável e é apenas renderizado como
+texto, sem execução de HTML ou instruções.
+
+O Insight exibe contagens de referências e relações, avaliações pendentes,
+sustentação não confirmada, relações de revisão anterior e referências sem
+vínculo. A ausência de relação não é tratada como erro científico. O contexto
+não é inserido em prompts nem compartilhado com providers. A integração foi
+validada em PostgreSQL descartável com isolamento A/B e limpeza sintética,
+além de Vitest, typechecks, build, lint e Playwright local. D07 recebeu uma
+seção técnica de fundamentação; D08/D11 seguem sem homologação humana e D10
+continua pendente quanto a retenção, consentimento e política de transferência.
+
 ## Roadmap sem autorização automática
 
 1. **Etapa 1 — Base técnica e científica:** F01–F11, persistência,
