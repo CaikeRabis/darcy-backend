@@ -293,3 +293,19 @@ Playwright local com fixtures determinísticas devem ser registrados junto ao
 commit F27; nenhuma migration, IA real, banco remoto ou validação humana foi
 executada. O protocolo F19 foi ampliado para avaliar utilidade, distinção entre
 evidência e interpretação, limitações, autoria e risco de orientação enganosa.
+### Evidência F28 — piloto científico controlado — 19/12/2026
+
+Foi preparado um plano operacional reutilizando os 12 cenários F19, a ficha,
+o roteiro e o analisador existentes. A jornada separa usabilidade, pertinência
+científica e autoria/confiança; a classificação independente ocorre antes da
+orientação quando aplicável. O ensaio local utiliza somente a fixture sintética
+F19, não simula pesquisadores e não calcula acurácia, falso positivo ou falso
+negativo sem referência humana independente adjudicada.
+
+O schema rejeita campos pessoais desnecessários, tokens e senhas; relatórios de
+participantes permanecerão fora do Git e não haverá armazenamento remoto nesta
+etapa. Foram definidos os gates institucional, privacidade, operacional,
+participantes e avaliação científica. USR-R01 recebe preparação operacional,
+mas continua sem homologação humana; D04, D08 e D11 permanecem sem validação
+independente. D10 continua pendente quanto a finalidade, retenção, exclusão,
+consentimento e responsabilidades.

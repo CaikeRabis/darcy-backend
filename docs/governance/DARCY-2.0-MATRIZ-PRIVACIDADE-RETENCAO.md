@@ -40,3 +40,12 @@ está autorizada para Alpha ou produção.
   declarados pelo pesquisador, não conclusões do sistema.
 - A interface não altera texto, progresso, histórico, versões ou decisões sem
   ação explícita pelos mecanismos já existentes.
+## F28 — dados do piloto ainda não iniciado
+
+O piloto foi apenas preparado. O desenho prevê códigos não identificáveis
+diretamente, respostas estruturadas, comentários opcionais revisados e nenhum
+nome, contato, IP, localização, token ou texto de pesquisa real. As respostas
+de eventual participante ficarão fora do Git e sem armazenamento remoto até que
+finalidade, hipótese legal, retenção, exclusão, responsabilidades e eventual
+avaliação ética sejam aprovadas. Pseudonimização não é tratada como anonimização
+automática.

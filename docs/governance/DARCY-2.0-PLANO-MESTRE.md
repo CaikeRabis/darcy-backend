@@ -438,3 +438,19 @@ autoria e risco de orientação enganosa. A implementação foi validada apenas
 localmente com fixtures determinísticas; Alpha, E2E remoto, migrations e IA
 real permanecem intocados. D10 continua pendente de retenção, exclusão,
 exportação, transferência e consentimento.
+## Registro F28 — piloto científico controlado — 19/12/2026
+
+Foi preparado um fluxo reproduzível para futura avaliação humana com os 12
+cenários sintéticos F19, sem criar módulo paralelo. O plano separa modalidades
+de usabilidade, pertinência científica e autoria/confiança; permite classificação
+independente antes da orientação; reutiliza a ficha, o roteiro e o analisador
+F19; rejeita campos pessoais desnecessários; e mantém respostas fora do Git.
+
+O ensaio local previsto usa exclusivamente a fixture sintética, produz relatório
+agregado temporário e confirma que a análise não representa participação humana.
+Não houve recrutamento, convite, sessão real, IA generativa, armazenamento
+remoto, Alpha, produção ou E2E remoto. Os gates institucional, privacidade,
+operacional, participantes e avaliação científica foram formalizados como
+pendentes. USR-R01 recebe preparação técnica, mas não homologação; D04/D08/D11
+continuam sem validação independente e D10 permanece pendente de retenção,
+exclusão, consentimento e responsabilidades.

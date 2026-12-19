@@ -33,3 +33,17 @@
 
 Não recrutar participantes, enviar convites ou iniciar coleta nesta etapa. Uma
 sessão humana real exige autorização específica e revisão ética quando aplicável.
+
+## F28 — ordem para independência e segurança
+
+Quando a modalidade exigir julgamento independente, o avaliador deve:
+
+1. ler somente o caso sintético selecionado;
+2. registrar problema, classificação e justificativa na ficha protegida;
+3. consultar a revisão crítica guiada e comparar a orientação com seu registro;
+4. marcar concordância, divergência e necessidade de adjudicação;
+5. responder separadamente os itens de usabilidade, pertinência e autoria.
+
+O condutor confirma que o caso não contém dados reais, que a orientação não
+gerou escrita automática e que o projeto descartável foi removido. O ensaio da
+F28 usa a fixture sintética do analisador e não representa participação humana.

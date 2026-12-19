@@ -44,6 +44,25 @@ Não registrar nome, e-mail, telefone, instituição ou texto de pesquisa real.
 As tags são preferíveis para análise agregada. Comentários livres não devem ser
 publicados integralmente no relatório sem revisão de privacidade.
 
+## Complemento F28 — revisão crítica guiada
+
+- Modalidade: `usabilidade` / `pertinencia_cientifica` /
+  `autoria_confianca`.
+- A classificação independente foi registrada antes da orientação? `sim` /
+  `não` / `não aplicável`.
+- Problema científico identificado (sem texto real):
+  ________________________________________________________________
+- A orientação foi localizada e compreendida? `sim` / `não` / `parcial`.
+- A distinção entre informação bibliográfica, evidência, interpretação e
+  validação independente ficou clara? `sim` / `não` / `parcial`.
+- Houve divergência com a classificação independente? `sim` / `não` / `incerto`.
+- Requer adjudicação? `sim` / `não`.
+- Melhoria sugerida (opcional, sem dado pessoal):
+  ________________________________________________________________
+
+Respostas ausentes não recebem nota automática; use `incerto` quando o item não
+puder ser julgado.
+
 ## Limites de interpretação
 
 Uma avaliação de cenário fake mede clareza e usabilidade do contrato. Ela não
