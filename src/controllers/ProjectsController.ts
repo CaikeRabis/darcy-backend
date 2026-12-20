@@ -22,6 +22,7 @@ import {
   listProjectsByOwner,
   updateOwnedProject,
 } from '../services/ProjectService'
+import { exportOwnedProjectData, getOwnedProjectDeletionRequest, requestOwnedProjectDeletion } from '../services/PrivacyDataService'
 
 const ProjectTypeSchema = z.enum([
   'artigo',
@@ -46,6 +47,8 @@ const UpdateProjectRequestSchema = CreateProjectRequestSchema
 const ProjectParamsSchema = z.object({
   projectId: z.string().min(1).max(100),
 }).strict()
+
+const DeletionRequestSchema = z.object({ confirmation: z.literal(true) }).strict()
 
 function getAuthenticatedProfileId(request: Request): string | null {
   return request.authUser?.id ?? null
@@ -92,6 +95,80 @@ function sendProjectOperationError(response: Response): void {
 }
 
 export class ProjectsController {
+  static async exportPrivacyData(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    if (!profileId) {
+      sendUnauthorized(response)
+      return
+    }
+    const paramsResult = ProjectParamsSchema.safeParse(request.params)
+    if (!paramsResult.success) {
+      sendValidationError(response)
+      return
+    }
+    try {
+      const data = await exportOwnedProjectData(paramsResult.data.projectId, profileId)
+      if (!data) {
+        sendProjectNotFound(response)
+        return
+      }
+      response.status(200).json({ ok: true, export: data })
+    } catch {
+      sendProjectOperationError(response)
+    }
+  }
+
+  static async getDeletionRequest(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    if (!profileId) {
+      sendUnauthorized(response)
+      return
+    }
+    const paramsResult = ProjectParamsSchema.safeParse(request.params)
+    if (!paramsResult.success) {
+      sendValidationError(response)
+      return
+    }
+    try {
+      const deletionRequest = await getOwnedProjectDeletionRequest(paramsResult.data.projectId, profileId)
+      if (!deletionRequest) {
+        sendProjectNotFound(response)
+        return
+      }
+      response.status(200).json({ ok: true, deletionRequest })
+    } catch {
+      sendProjectOperationError(response)
+    }
+  }
+
+  static async requestDeletion(request: Request, response: Response): Promise<void> {
+    const profileId = getAuthenticatedProfileId(request)
+    if (!profileId) {
+      sendUnauthorized(response)
+      return
+    }
+    const paramsResult = ProjectParamsSchema.safeParse(request.params)
+    const bodyResult = DeletionRequestSchema.safeParse(request.body)
+    if (!paramsResult.success || !bodyResult.success) {
+      sendValidationError(response)
+      return
+    }
+    try {
+      const deletionRequest = await requestOwnedProjectDeletion(paramsResult.data.projectId, profileId, bodyResult.data.confirmation)
+      if (!deletionRequest) {
+        sendProjectNotFound(response)
+        return
+      }
+      response.status(202).json({ ok: true, deletionRequest })
+    } catch (error: unknown) {
+      if (error instanceof Error && error.message === 'CONFIRMATION_REQUIRED') {
+        sendValidationError(response)
+        return
+      }
+      sendProjectOperationError(response)
+    }
+  }
+
   static async create(request: Request, response: Response): Promise<void> {
     const profileId = getAuthenticatedProfileId(request)
 

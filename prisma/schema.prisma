@@ -73,6 +73,15 @@ enum ResumoAcademicoBibliographicEvidenceAssessment {
   inconclusiva
 }
 
+enum PrivacyDeletionRequestStatus {
+  pendente
+  em_analise
+  aprovado
+  rejeitado
+  concluido
+  cancelado
+}
+
 model Profile {
   /// UUID correspondente a auth.users.id, gerenciado pelo Supabase Auth.
   id                      String                                  @id @db.Uuid
@@ -84,6 +93,7 @@ model Profile {
   bibliographicReferences ResumoAcademicoBibliographicReference[]
   bibliographicClaims     ResumoAcademicoBibliographicClaim[]
   bibliographicEvidences   ResumoAcademicoBibliographicEvidence[]
+  privacyDeletionRequests  PrivacyDeletionRequest[]
   createdAt               DateTime                                @default(now()) @map("created_at")
   updatedAt               DateTime                                @updatedAt @map("updated_at")
 
@@ -105,6 +115,7 @@ model Project {
   bibliographicReferences            ResumoAcademicoBibliographicReference[]
   bibliographicClaims                ResumoAcademicoBibliographicClaim[]
   bibliographicEvidences             ResumoAcademicoBibliographicEvidence[]
+  privacyDeletionRequests             PrivacyDeletionRequest[]
   createdAt                          DateTime                                @default(now()) @map("created_at")
   updatedAt                          DateTime                                @updatedAt @map("updated_at")
 
@@ -323,4 +334,25 @@ model ResumoAcademicoScientificReview {
   @@index([projectId, analyzedRevision])
   @@index([projectId, diagnosisId])
   @@map("resumo_academico_scientific_reviews")
+}
+
+/// Solicitação de exclusão não destrutiva. A F29 registra a intenção e o
+/// escopo; a execução depende de política aprovada e revisão autorizada.
+model PrivacyDeletionRequest {
+  id          String                       @id @default(cuid())
+  projectId   String                       @map("project_id")
+  profileId   String                       @map("profile_id") @db.Uuid
+  scope       String                       @default("project") @db.VarChar(40)
+  status      PrivacyDeletionRequestStatus @default(pendente)
+  requestedAt DateTime                     @default(now()) @map("requested_at")
+  reviewedAt  DateTime?                    @map("reviewed_at")
+  completedAt DateTime?                   @map("completed_at")
+  createdAt   DateTime                     @default(now()) @map("created_at")
+  updatedAt   DateTime                     @updatedAt @map("updated_at")
+  project     Project                      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  profile     Profile                      @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, profileId])
+  @@index([profileId, status])
+  @@map("privacy_deletion_requests")
 }

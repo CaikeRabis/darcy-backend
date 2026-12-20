@@ -49,3 +49,35 @@ de eventual participante ficarão fora do Git e sem armazenamento remoto até qu
 finalidade, hipótese legal, retenção, exclusão, responsabilidades e eventual
 avaliação ética sejam aprovadas. Pseudonimização não é tratada como anonimização
 automática.
+
+## F29 — inventário operacional do projeto e controles disponíveis
+
+| Categoria | Origem/armazenamento | Finalidade | Exportação | Exclusão/desvinculação | Risco e decisão pendente |
+| --- | --- | --- | --- | --- | --- |
+| Perfil operacional | Perfil autenticado; não incluído no export do projeto | Identidade e ownership | Fora do escopo F29 | Regras de perfil existentes; não alteradas | Definir retenção e atendimento de solicitações |
+| Projeto e progresso | `Project` e progresso JSONB | Continuidade do Resumo Acadêmico | Export JSON v1 do projeto próprio | Solicitação registrada; nenhuma exclusão automática | Preservar revisão, ownership e integridade |
+| Histórico e versões textuais | Eventos, snapshots e referências | Auditoria científica e restauração | Exportados com metadados e conteúdo | Depende de retenção e preservação | Não apagar marcos autorais silenciosamente |
+| Diagnósticos e revisões | Entidades científicas persistidas | Contexto e revisão comentada | Exportados sem credenciais | Exclusão futura deve preservar vínculos | Não confundir diagnóstico com verdade científica |
+| Referências, afirmações e evidências | Biblioteca e relações do projeto | Fundamentação rastreável | Exportadas com relações e limitações | Remoção explícita conforme regras | Direitos autorais e retenção pendentes |
+| Piloto F28 | Fixture sintética; participantes reais não coletados | Preparar avaliação humana | Não há dados humanos nesta etapa | Sem expurgo automático | Separar SaaS de pesquisa com participantes |
+| Logs técnicos | Runtime/observabilidade | Segurança e diagnóstico | Fora do export de projeto | Política operacional pendente | Não registrar conteúdo exportado ou segredos |
+| Integrações externas | Nenhuma transmissão nova ativada | Futuro suporte científico | Não aplicável | Preferências ainda não implementadas | Não enviar textos privados a IA real |
+
+### Controles implementados na F29
+
+- `GET /api/projects/:projectId/privacy/export` exige autenticação, ownership e
+  projeto `resumo_academico`; retorna JSON versionado sem perfil, credenciais,
+  tokens ou URL pública de download.
+- `POST /api/projects/:projectId/privacy/deletion-request` exige
+  `{ confirmation: true }`, grava uma solicitação pendente e usa chave única
+  por projeto/perfil para evitar duplicação técnica.
+- `PrivacySettings` exibe categorias, limitações, loading/erro/sucesso e baixa
+  o arquivo localmente. Nenhum conteúdo é enviado para logs ou providers.
+
+### Decisões humanas ainda necessárias
+
+1. Aprovar categorias e prazos de retenção para SaaS, histórico e logs.
+2. Definir responsáveis, base legal e fluxo de revisão/conclusão de exclusões.
+3. Aprovar o contrato de informação/autorização para processamento por provider.
+4. Definir separação institucional, governança e eventual avaliação ética do
+   piloto F28 antes de qualquer coleta humana.

@@ -454,3 +454,25 @@ operacional, participantes e avaliação científica foram formalizados como
 pendentes. USR-R01 recebe preparação técnica, mas não homologação; D04/D08/D11
 continuam sem validação independente e D10 permanece pendente de retenção,
 exclusão, consentimento e responsabilidades.
+
+## Registro F29 — governança operacional de dados e controles de privacidade — 20/12/2026
+
+Foi implementado o primeiro conjunto funcional de D10, sem ativar expurgo ou
+transmissão externa. O backend oferece exportação autenticada e estruturada do
+projeto `resumo_academico`, com versão de schema, progresso, histórico, versões
+textuais, diagnósticos, revisões, referências, afirmações e evidências. A
+consulta filtra ownership no servidor e remove campos JSON com aparência de
+segredo; não inclui perfil, tokens, senhas ou conteúdo administrativo.
+
+As configurações do frontend apresentam as categorias armazenadas, finalidades
+e limitações, permitem baixar o JSON localmente e registram uma solicitação de
+exclusão somente após confirmação explícita. A solicitação é idempotente,
+registrada para revisão e não apaga dados. A migration aditiva
+`20261220120000_privacy_deletion_requests` foi criada, validada localmente e
+não foi aplicada em banco remoto.
+
+Retenção, base legal, responsabilidades, importação, execução destrutiva e
+transferência para provedores externos continuam dependentes de aprovação
+humana/jurídica. Os dados de eventual piloto F28 permanecem separados do SaaS
+e não houve coleta humana. D10 está em desenvolvimento controlado; não há
+autorização para ativação em Alpha ou produção.

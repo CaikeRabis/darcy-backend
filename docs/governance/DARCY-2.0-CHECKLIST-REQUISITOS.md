@@ -309,3 +309,18 @@ participantes e avaliação científica. USR-R01 recebe preparação operacional
 mas continua sem homologação humana; D04, D08 e D11 permanecem sem validação
 independente. D10 continua pendente quanto a finalidade, retenção, exclusão,
 consentimento e responsabilidades.
+
+### Evidência F29 — privacidade funcional — 20/12/2026
+
+| Requisito | Estado | Evidência | Limite atual |
+| --- | --- | --- | --- |
+| Exportação autenticada do projeto | IMPLEMENTADO LOCALMENTE | `PrivacyDataService.exportOwnedProjectData`, rotas e testes de serviço | Sem importação; schema v1 pode evoluir |
+| Ownership e isolamento da exportação | IMPLEMENTADO LOCALMENTE | filtros por projeto, perfil e tipo; testes de rotas | Não homologado em banco remoto |
+| Transparência ao pesquisador | IMPLEMENTADO LOCALMENTE | `PrivacySettings` em `/configuracoes` | Texto não é política jurídica definitiva |
+| Solicitação de exclusão | IMPLEMENTADO LOCALMENTE | `PrivacyDeletionRequest`, confirmação e idempotência | Nenhuma exclusão destrutiva sem política aprovada |
+| Retenção e expurgo | PENDENTE | Matriz atualizada com categorias e decisões | Prazos, responsáveis e base legal não definidos |
+| Compartilhamento externo | NÃO ATIVADO | UI e documentação informam a limitação | Contrato e preferências ainda pendentes |
+| Piloto F28 | PREPARADO, NÃO INICIADO | Fixture sintética e sem coleta humana | Gates institucionais e avaliação independente pendentes |
+
+Os 57 requisitos continuam sendo a referência única. A evidência F29 não
+declara D10 concluído nem libera Alpha/produção.
