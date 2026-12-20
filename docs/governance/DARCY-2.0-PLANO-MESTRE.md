@@ -476,3 +476,20 @@ transferência para provedores externos continuam dependentes de aprovação
 humana/jurídica. Os dados de eventual piloto F28 permanecem separados do SaaS
 e não houve coleta humana. D10 está em desenvolvimento controlado; não há
 autorização para ativação em Alpha ou produção.
+
+## Registro F30 — homologação local de privacidade funcional — 20/12/2026
+
+Os controles F29 foram homologados em infraestrutura local isolada. Um banco
+novo recebeu as 13 migrations e uma segunda execução de `prisma migrate deploy`
+retornou ausência de migrations pendentes. Um segundo banco foi evoluído com as
+12 migrations anteriores, recebeu perfil e projeto sintéticos, preservou os
+registros e aplicou a migration F29 como a 13ª migration; o estado Prisma ficou
+atualizado.
+
+Foram confirmados headers `Cache-Control: private, no-store` e `Pragma:
+no-cache` na exportação, download JSON local com schema v1, ownership, erro
+controlado e solicitação de exclusão não destrutiva. O Playwright específico da
+configuração passou em desktop, mobile/persistência e erro controlado (3/3),
+sem transmissão externa. D10 está tecnicamente homologado apenas localmente;
+retenção, base legal, responsáveis, exclusão definitiva e transferência externa
+continuam decisões humanas pendentes.

@@ -81,3 +81,16 @@ automática.
 3. Aprovar o contrato de informação/autorização para processamento por provider.
 4. Definir separação institucional, governança e eventual avaliação ética do
    piloto F28 antes de qualquer coleta humana.
+
+## Evidências F30 — homologação técnica local
+
+- A migration de solicitações foi aplicada somente em dois bancos PostgreSQL
+  temporários de loopback. O banco novo e o banco evolutivo terminaram com 13
+  migrations aplicadas e schema Prisma atualizado; nenhum banco persistente foi
+  acessado.
+- A exportação usa estrutura explícita, headers `private, no-store`, download
+  local e não cria URL pública. O arquivo pode conter dados pessoais ou
+  científicos que o próprio projeto armazenar; o limite de sanitização por nome
+  de campo está documentado e não promete detectar segredos literais em textos.
+- A solicitação de exclusão segue não destrutiva, confirmada e idempotente. Não
+  há expurgo, painel administrativo ou prazo de retenção implementado.

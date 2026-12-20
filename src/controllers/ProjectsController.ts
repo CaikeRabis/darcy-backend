@@ -112,6 +112,8 @@ export class ProjectsController {
         sendProjectNotFound(response)
         return
       }
+      response.setHeader('Cache-Control', 'private, no-store')
+      response.setHeader('Pragma', 'no-cache')
       response.status(200).json({ ok: true, export: data })
     } catch {
       sendProjectOperationError(response)

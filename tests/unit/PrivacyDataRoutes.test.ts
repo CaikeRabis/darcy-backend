@@ -23,7 +23,7 @@ import app from '../../src/app'
 let server: Server
 let port: number
 
-function request(path: string, method: 'GET' | 'POST', body?: unknown, authorization = 'Bearer token'): Promise<{ status: number; body: unknown }> {
+function request(path: string, method: 'GET' | 'POST', body?: unknown, authorization = 'Bearer token'): Promise<{ status: number; body: unknown; headers: IncomingMessage['headers'] }> {
   return new Promise((resolve, reject) => {
     const serialized = body === undefined ? undefined : JSON.stringify(body)
     const req = httpRequest({ hostname: '127.0.0.1', port, path, method, headers: {
@@ -32,7 +32,7 @@ function request(path: string, method: 'GET' | 'POST', body?: unknown, authoriza
     } }, (response: IncomingMessage) => {
       const chunks: Buffer[] = []
       response.on('data', (chunk: Buffer) => chunks.push(chunk))
-      response.on('end', () => resolve({ status: response.statusCode ?? 0, body: JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown }))
+      response.on('end', () => resolve({ status: response.statusCode ?? 0, body: JSON.parse(Buffer.concat(chunks).toString('utf8')) as unknown, headers: response.headers }))
     })
     req.on('error', reject)
     req.end(serialized)
@@ -57,6 +57,8 @@ describe('rotas de privacidade do projeto', () => {
     const result = await request('/api/projects/project-1/privacy/export', 'GET')
     expect(result.status).toBe(200)
     expect(result.body).toMatchObject({ ok: true, export: { schemaVersion: 'darcy-project-export-v1' } })
+    expect(result.headers['cache-control']).toBe('private, no-store')
+    expect(result.headers.pragma).toBe('no-cache')
     expect(mocks.exportData).toHaveBeenCalledWith('project-1', 'profile-1')
   })
 

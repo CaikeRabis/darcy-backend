@@ -324,3 +324,16 @@ consentimento e responsabilidades.
 
 Os 57 requisitos continuam sendo a referência única. A evidência F29 não
 declara D10 concluído nem libera Alpha/produção.
+
+### Evidência F30 — homologação funcional local — 20/12/2026
+
+| Controle | Evidência nova | Estado |
+| --- | --- | --- |
+| Migration F29 | Banco novo com 13 migrations; banco evolutivo com 12 + F29; segunda execução sem reaplicação | HOMOLOGADO LOCALMENTE |
+| Persistência da solicitação | Unicidade `(projectId, profileId)`, confirmação, recuperação após reload e ownership cobertos | HOMOLOGADO LOCALMENTE |
+| Exportação | JSON `darcy-project-export-v1`, allowlist estrutural, headers privado/no-store e download local | HOMOLOGADO LOCALMENTE |
+| Interface | Playwright específico desktop/mobile/erro: 3/3 | HOMOLOGADO LOCALMENTE |
+| Retenção e exclusão definitiva | Nenhuma exclusão executada; política não aprovada | PENDENTE |
+| Transferência externa e base legal | Nenhum provider acionado; decisões institucionais pendentes | PENDENTE |
+
+D10 permanece parcial e não está liberado para Alpha/produção.
