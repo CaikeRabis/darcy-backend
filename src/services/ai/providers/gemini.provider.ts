@@ -24,6 +24,7 @@ import { GEMINI_MODEL } from '../../../config/gemini'
 import {
   AIProviderError,
   type AIGenerationRequest,
+  type AITelemetryResult,
 } from '../contracts'
 import type { AIProvider } from '../provider'
 import { getE2EEnvironmentIdentity } from '../../../config/e2eEnvironment'
@@ -54,6 +55,13 @@ export class GeminiProvider implements AIProvider {
   }
 
   async generate(request: AIGenerationRequest): Promise<string> {
+    const result = await this.generateWithTelemetry(request)
+    if (!result.outputText) throw new AIProviderError('PROVIDER_ERROR', this.name)
+    return result.outputText
+  }
+
+  /** Telemetria compatível com o SDK instalado; o SDK 0.21 não aceita AbortSignal. */
+  async generateWithTelemetry(request: AIGenerationRequest): Promise<AITelemetryResult> {
     try {
       const model = this.client.getGenerativeModel({
         model: this.model,
@@ -70,7 +78,7 @@ export class GeminiProvider implements AIProvider {
 
       if (request.mode === 'single-turn') {
         const result = await model.generateContent(request.prompt)
-        return result.response.text()
+        return this.toTelemetry(result.response)
       }
 
       const history: Content[] = request.history.map((message) => ({
@@ -79,10 +87,30 @@ export class GeminiProvider implements AIProvider {
       }))
       const chat = model.startChat({ history })
       const result = await chat.sendMessage(request.prompt)
-
-      return result.response.text()
+      return this.toTelemetry(result.response)
     } catch (error) {
       throw this.normalizeError(error)
+    }
+  }
+
+  private toTelemetry(response: { text: () => string; usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; totalTokenCount?: number; cachedContentTokenCount?: number } }): AITelemetryResult {
+    const usage = response.usageMetadata
+    return {
+      outputText: response.text(),
+      completion: 'completed',
+      modelUsed: null,
+      requestId: null,
+      // @google/generative-ai 0.21.0 does not expose an AbortSignal in
+      // generateContent/sendMessage; a local timeout cannot prove transport abort.
+      cancellationSupported: false,
+      usage: {
+        source: usage ? 'provider' : 'unknown',
+        inputTokens: usage?.promptTokenCount ?? null,
+        outputTokens: usage?.candidatesTokenCount ?? null,
+        reasoningTokens: null,
+        cachedInputTokens: usage?.cachedContentTokenCount ?? null,
+        totalTokens: usage?.totalTokenCount ?? null,
+      },
     }
   }
 

@@ -518,3 +518,24 @@ produção. D01, D04, D06, D10, D11 e D12 recebem preparação técnica, não
 homologação; a próxima decisão exige autorização específica, dados sintéticos,
 provider/modelo declarados, orçamento validado e gates científico, jurídico e
 de privacidade.
+
+## Registro F32 — telemetria, cancelamento e orçamento — 21/12/2026
+
+O contrato experimental foi ampliado com telemetria opcional e retrocompatível:
+tokens de entrada/saída/total, raciocínio, cache, modelo efetivo, request id,
+fonte da métrica e suporte efetivo a cancelamento. Ausência de métricas é
+`unknown`, não zero. O OpenAI Responses API do SDK instalado aceita
+`AbortSignal` e `maxRetries: 0`; o SDK Gemini instalado retorna
+`usageMetadata`, mas não oferece sinal de cancelamento no método utilizado.
+
+A bancada passou a criar `AbortController`, propagar o sinal onde suportado,
+desabilitar retries no request experimental e registrar timeout/cancelamento sem
+retry ou fallback. O cancelamento local não é tratado como garantia de
+interrupção remota ou ausência de cobrança.
+
+Foi criado um gate fail-closed que exige autorização transitória, provider e
+modelo exatos, cenários sintéticos, concorrência 1, retries 0, limite de saída,
+limite financeiro e tabela de preços oficial validada. Nenhum preço foi
+inventado e nenhum modelo está elegível até essa validação. F32 não executou
+IA real, não enviou conteúdo, não persistiu respostas e não homologou D01,
+D04, D06, D10, D11 ou D12 com modelos reais.

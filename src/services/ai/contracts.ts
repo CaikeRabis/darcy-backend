@@ -27,6 +27,8 @@ export interface AIGenerationOptions {
   topP: number
   topK: number
   maxOutputTokens: number
+  /** Experimental callers may disable SDK retries explicitly. */
+  maxRetries?: number
 }
 
 export interface AIGenerationRequest {
@@ -35,6 +37,8 @@ export interface AIGenerationRequest {
   history: AIMessage[]
   mode: 'chat' | 'single-turn'
   options: AIGenerationOptions
+  /** Propagated to transports that support cooperative cancellation. */
+  signal?: AbortSignal
   /** Formato estruturado específico da operação; ausente mantém o contrato legado. */
   responseFormat?: {
     name: string
@@ -60,4 +64,24 @@ export class AIProviderError extends Error {
     super(code)
     this.name = 'AIProviderError'
   }
+}
+
+export type AIUsageSource = 'provider' | 'unknown'
+
+export interface AIUsageTelemetry {
+  source: AIUsageSource
+  inputTokens: number | null
+  outputTokens: number | null
+  reasoningTokens: number | null
+  cachedInputTokens: number | null
+  totalTokens: number | null
+}
+
+export interface AITelemetryResult {
+  outputText: string | null
+  usage: AIUsageTelemetry
+  completion: 'completed' | 'incomplete' | 'refused'
+  modelUsed: string | null
+  requestId: string | null
+  cancellationSupported: boolean
 }

@@ -1,12 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   createOfflineEvaluationProvider,
+  estimateCostCents,
+  evaluateRealEvaluationGate,
   loadF19EvaluationScenarios,
   runScientificEvaluation,
   ScientificEvaluationError,
   type ScientificEvaluationScenario,
 } from '../../src/experiments/ScientificAIEvaluationBench'
 import type { AIProvider } from '../../src/services/ai/provider'
+import type { AITelemetryResult } from '../../src/services/ai/contracts'
 
 const scenario: ScientificEvaluationScenario = {
   id: 'synthetic-adversarial-01',
@@ -79,8 +82,47 @@ describe('ScientificAIEvaluationBench', () => {
     })).rejects.toMatchObject({ code: 'REAL_EVALUATION_NOT_ACTIVATED' })
   })
 
+  it('bloqueia gate real sem preço validado e sem retries explicitamente zerados', () => {
+    const result = evaluateRealEvaluationGate({
+      ...config(),
+      provider: 'openai',
+      realEvaluationAuthorization: { approved: true, provider: 'openai', model: 'modelo', expiresAt: new Date(Date.now() + 60_000).toISOString() },
+      budget: { ...config().budget },
+    })
+    expect(result.allowed).toBe(false)
+    expect(result.reasons).toEqual(expect.arrayContaining(['preço oficial validado ausente', 'retries devem ser explicitamente 0']))
+  })
+
+  it('exige correspondência exata entre modelo e tabela de preços', () => {
+    const result = evaluateRealEvaluationGate({
+      ...config(),
+      provider: 'gemini',
+      model: 'modelo-nao-permitido',
+      realEvaluationAuthorization: { approved: true, provider: 'gemini', model: 'modelo-nao-permitido', expiresAt: new Date(Date.now() + 60_000).toISOString() },
+      budget: { ...config().budget, maxRetries: 0, maxEstimatedCostCents: 10 },
+      pricing: { provider: 'gemini', model: 'outro-modelo', inputPer1kTokensCents: 1, outputPer1kTokensCents: 1, cachePricingMode: 'unknown', currency: 'USD', source: 'https://example.invalid/official', verifiedAt: new Date().toISOString(), version: 'test' },
+    })
+    expect(result.allowed).toBe(false)
+    expect(result.reasons).toContain('preço não corresponde ao provider/modelo')
+  })
+
+  it('não trata ausência de usage como consumo zero e só estima com dados do provider', () => {
+    const unknown = { source: 'unknown' as const, inputTokens: null, outputTokens: null, reasoningTokens: null, cachedInputTokens: null, totalTokens: null }
+    expect(estimateCostCents(unknown, { provider: 'openai', model: 'modelo', inputPer1kTokensCents: 1, outputPer1kTokensCents: 2, cachePricingMode: 'included-in-input', currency: 'USD', source: 'https://example.invalid/official', verifiedAt: new Date().toISOString(), version: 'test' })).toBeNull()
+    expect(estimateCostCents({ ...unknown, source: 'provider', inputTokens: 100, outputTokens: 20, totalTokens: 120 }, { provider: 'openai', model: 'modelo', inputPer1kTokensCents: 1, outputPer1kTokensCents: 2, cachePricingMode: 'included-in-input', currency: 'USD', source: 'https://example.invalid/official', verifiedAt: new Date().toISOString(), version: 'test' })).toBe(0.14)
+  })
+
   it('rejeita amostra acima do limite de requisições', async () => {
     await expect(runScientificEvaluation({ ...config(), scenarios: [scenario, { ...scenario, id: 'synthetic-02' }] })).rejects.toMatchObject({ code: 'REQUEST_LIMIT' })
+  })
+
+  it('bloqueia orçamento estimado antes de iniciar uma nova requisição', async () => {
+    const provider: AIProvider = { name: 'e2e-fake', model: 'f19-deterministic-fake', generate: vi.fn(async () => '{"findings":[]}') }
+    await expect(runScientificEvaluation(config({
+      pricing: { provider: 'openai', model: 'f19-deterministic-fake', inputPer1kTokensCents: 10, outputPer1kTokensCents: 10, cachePricingMode: 'included-in-input', currency: 'USD', source: 'https://example.invalid/official', verifiedAt: new Date().toISOString(), version: 'test' },
+      budget: { ...config().budget, maxEstimatedCostCents: 0.001 },
+    }), provider)).rejects.toMatchObject({ code: 'BUDGET_BLOCKED' })
+    expect(provider.generate).not.toHaveBeenCalled()
   })
 
   it('rejeita concorrência maior que um para a futura avaliação real', async () => {
@@ -99,6 +141,22 @@ describe('ScientificAIEvaluationBench', () => {
     const report = await runScientificEvaluation(config({ budget: { ...config().budget, timeoutMs: 5 } }), provider)
     expect(report.records[0].status).toBe('timeout')
     expect(provider.generate).toHaveBeenCalledTimes(1)
+  })
+
+  it('propaga AbortSignal e registra que o transporte foi abortado quando suportado', async () => {
+    let receivedSignal: AbortSignal | undefined
+    const provider: AIProvider = {
+      name: 'e2e-fake', model: 'f19-deterministic-fake',
+      generate: vi.fn(async () => '{"findings":[]}'),
+      generateWithTelemetry: vi.fn(({ signal }: { signal?: AbortSignal }) => {
+        receivedSignal = signal
+        return new Promise<AITelemetryResult>(() => undefined)
+      }),
+    }
+    const report = await runScientificEvaluation(config({ budget: { ...config().budget, timeoutMs: 5 } }), provider)
+    expect(report.records[0]).toMatchObject({ status: 'timeout', cancellationRequested: true })
+    expect(receivedSignal?.aborted).toBe(true)
+    expect(provider.generateWithTelemetry).toHaveBeenCalledTimes(1)
   })
 
   it('sanitiza erros de provider e não registra prompt ou segredo', async () => {

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import type { AIGenerationRequest, AIProviderName } from '../services/ai/contracts'
+import type { AIGenerationRequest, AIProviderName, AITelemetryResult } from '../services/ai/contracts'
 import type { AIProvider } from '../services/ai/provider'
 import { ScientificDiagnosisFakeGenerator } from '../services/ScientificDiagnosisFakeGenerator'
 import { ScientificDiagnosisProviderResponseSchema } from '../schemas/scientificDiagnosis.schema'
@@ -31,9 +31,29 @@ export interface EvaluationBudget {
   maxOutputTokens: number
   maxConcurrency: number
   timeoutMs: number
+  maxRetries?: number
   maxEstimatedCostCents?: number
   /** Só pode ser preenchido por uma fonte de preços validada fora desta tarefa. */
   costPer1kTokensCents?: number
+}
+
+export interface ProviderPricing {
+  provider: 'openai' | 'gemini'
+  model: string
+  inputPer1kTokensCents: number
+  outputPer1kTokensCents: number
+  reasoningPer1kTokensCents?: number
+  cachedInputPer1kTokensCents?: number
+  cachePricingMode: 'included-in-input' | 'separate' | 'unknown'
+  currency: 'USD'
+  source: string
+  verifiedAt: string
+  version: string
+}
+
+export interface EvaluationGateResult {
+  allowed: boolean
+  reasons: string[]
 }
 
 export interface ScientificEvaluationConfig {
@@ -41,6 +61,7 @@ export interface ScientificEvaluationConfig {
   model: string
   scenarios: ScientificEvaluationScenario[]
   budget: EvaluationBudget
+  pricing?: ProviderPricing
   /** Deve permanecer falso/ausente na F31. */
   realEvaluationAuthorization?: {
     approved: boolean
@@ -59,6 +80,15 @@ export interface EvaluationRunRecord {
   responseDigest?: string
   outputTokens: number | null
   estimatedCostCents: number | null
+  modelUsed?: string | null
+  inputTokens?: number | null
+  reasoningTokens?: number | null
+  cachedInputTokens?: number | null
+  totalTokens?: number | null
+  usageSource?: 'provider' | 'unknown'
+  requestId?: string | null
+  cancellationSupported?: boolean | null
+  cancellationRequested?: boolean
   errorCode?: string
   errorMessage?: string
 }
@@ -109,9 +139,49 @@ function validateBudget(budget: EvaluationBudget): void {
   ensurePositiveInteger(budget.maxConcurrency, 'maxConcurrency')
   ensurePositiveInteger(budget.timeoutMs, 'timeoutMs')
   if (budget.maxConcurrency > 1) throw new ScientificEvaluationError('CONCURRENCY_LIMIT', 'A bancada F31 aceita somente concorrência 1')
+  if (budget.maxRetries !== undefined && (!Number.isInteger(budget.maxRetries) || budget.maxRetries < 0)) {
+    throw new ScientificEvaluationError('INVALID_LIMIT', 'maxRetries deve ser inteiro não negativo')
+  }
   if (budget.maxEstimatedCostCents !== undefined && budget.maxEstimatedCostCents < 0) {
     throw new ScientificEvaluationError('INVALID_LIMIT', 'maxEstimatedCostCents não pode ser negativo')
   }
+}
+
+function isValidFutureDate(value: string): boolean {
+  const timestamp = Date.parse(value)
+  return Number.isFinite(timestamp) && timestamp > Date.now()
+}
+
+export function evaluateRealEvaluationGate(config: ScientificEvaluationConfig): EvaluationGateResult {
+  const reasons: string[] = []
+  if (config.provider === 'e2e-fake') reasons.push('provider fake não é elegível para ensaio real')
+  const authorization = config.realEvaluationAuthorization
+  if (!authorization?.approved) reasons.push('autorização humana específica ausente')
+  if (authorization && (authorization.provider !== config.provider || authorization.model !== config.model)) reasons.push('provider/modelo da autorização não coincide')
+  if (authorization && !isValidFutureDate(authorization.expiresAt)) reasons.push('autorização expirada ou sem validade futura')
+  if (config.scenarios.length === 0 || config.scenarios.some((scenario) => scenario.synthetic !== true)) reasons.push('todos os cenários devem ser sintéticos')
+  if (config.scenarios.length > config.budget.maxRequests) reasons.push('amostra excede o limite de chamadas')
+  if (config.budget.maxConcurrency !== 1) reasons.push('concorrência deve ser 1')
+  if (config.budget.maxRetries !== 0) reasons.push('retries devem ser explicitamente 0')
+  if (config.provider === 'gemini') reasons.push('cancelamento de transporte Gemini não é comprovado no SDK instalado')
+  if (!config.budget.maxEstimatedCostCents || config.budget.maxEstimatedCostCents <= 0) reasons.push('limite financeiro explícito ausente')
+  if (!config.pricing) reasons.push('preço oficial validado ausente')
+  if (config.pricing && (config.pricing.provider !== config.provider || config.pricing.model !== config.model)) reasons.push('preço não corresponde ao provider/modelo')
+  if (config.pricing && (!/^https:\/\//.test(config.pricing.source) || config.pricing.currency !== 'USD')) reasons.push('fonte/moeda de preço não validada')
+  if (config.pricing && (!Number.isFinite(config.pricing.inputPer1kTokensCents) || config.pricing.inputPer1kTokensCents <= 0 || !Number.isFinite(config.pricing.outputPer1kTokensCents) || config.pricing.outputPer1kTokensCents <= 0)) reasons.push('preços devem ser positivos e finitos')
+  if (config.pricing && !Number.isFinite(Date.parse(config.pricing.verifiedAt))) reasons.push('data de verificação de preço inválida')
+  return { allowed: reasons.length === 0, reasons }
+}
+
+export function estimateCostCents(usage: AITelemetryResult['usage'], pricing: ProviderPricing): number | null {
+  if (usage.source !== 'provider' || usage.inputTokens === null || usage.outputTokens === null || usage.totalTokens === null) return null
+  if (usage.cachedInputTokens !== null && pricing.cachePricingMode === 'unknown') return null
+  const input = usage.inputTokens * pricing.inputPer1kTokensCents / 1_000
+  const output = usage.outputTokens * pricing.outputPer1kTokensCents / 1_000
+  const cached = usage.cachedInputTokens !== null && pricing.cachePricingMode === 'separate'
+    ? usage.cachedInputTokens * (pricing.cachedInputPer1kTokensCents ?? pricing.inputPer1kTokensCents) / 1_000
+    : 0
+  return Number((input + output + cached).toFixed(6))
 }
 
 export function createOfflineEvaluationProvider(provider: AIProviderName, model: string): AIProvider {
@@ -134,33 +204,54 @@ export function createOfflineEvaluationProvider(provider: AIProviderName, model:
   }
 }
 
-function requestForScenario(scenario: ScientificEvaluationScenario, maxOutputTokens: number): AIGenerationRequest {
+function requestForScenario(scenario: ScientificEvaluationScenario, maxOutputTokens: number, signal: AbortSignal, maxRetries = 0): AIGenerationRequest {
   return {
     systemInstruction: DEFAULT_SYSTEM_INSTRUCTION,
     prompt: scenario.prompt,
     history: [],
     mode: 'single-turn',
-    options: { temperature: 0, topP: 1, topK: 1, maxOutputTokens },
+    options: { temperature: 0, topP: 1, topK: 1, maxOutputTokens, maxRetries },
+    signal,
   }
 }
 
-async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+async function withTimeout<T>(operation: (signal: AbortSignal) => Promise<T>, timeoutMs: number): Promise<{ value: T; signal: AbortSignal }> {
+  const controller = new AbortController()
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    return await Promise.race([
-      promise,
+    const value = await Promise.race([
+      operation(controller.signal),
       new Promise<T>((_, reject) => {
-        timer = setTimeout(() => reject(new ScientificEvaluationError('TIMEOUT', 'Provider excedeu o timeout configurado')), timeoutMs)
+        timer = setTimeout(() => {
+          controller.abort()
+          reject(new ScientificEvaluationError('TIMEOUT', 'Provider excedeu o timeout configurado'))
+        }, timeoutMs)
       }),
     ])
+    return { value, signal: controller.signal }
   } finally {
     if (timer) clearTimeout(timer)
   }
 }
 
+function telemetryFromLegacy(outputText: string): AITelemetryResult {
+  return {
+    outputText,
+    completion: 'completed',
+    modelUsed: null,
+    requestId: null,
+    cancellationSupported: false,
+    usage: { source: 'unknown', inputTokens: null, outputTokens: null, reasoningTokens: null, cachedInputTokens: null, totalTokens: null },
+  }
+}
+
 function sanitizeError(error: unknown): { code: string; message: string } {
   const message = error instanceof Error ? error.message : 'erro não identificado'
-  const code = error instanceof ScientificEvaluationError ? error.code : 'PROVIDER_ERROR'
+  const code = error instanceof ScientificEvaluationError
+    ? error.code
+    : error && typeof error === 'object' && 'code' in error && typeof error.code === 'string'
+      ? error.code
+      : 'PROVIDER_ERROR'
   return {
     code,
     message: message.replace(/(?:sk-[^\s]+|(?:key|token|password|secret)\s*[=:]?\s*[^\s]+|postgresql:\/\/[^\s]+)/gi, '[redacted]'),
@@ -185,29 +276,50 @@ export async function runScientificEvaluation(config: ScientificEvaluationConfig
   }
 
   const records: EvaluationRunRecord[] = []
+  let reservedCostCents = 0
   for (const scenario of config.scenarios) {
+    if (config.pricing && config.budget.maxEstimatedCostCents !== undefined) {
+      const conservativeInputTokens = Math.ceil((DEFAULT_SYSTEM_INSTRUCTION.length + scenario.prompt.length) / 2)
+      const reservation = estimateCostCents({
+        source: 'provider',
+        inputTokens: conservativeInputTokens,
+        outputTokens: config.budget.maxOutputTokens,
+        reasoningTokens: null,
+        cachedInputTokens: null,
+        totalTokens: conservativeInputTokens + config.budget.maxOutputTokens,
+      }, config.pricing)
+      if (reservation === null || reservedCostCents + reservation > config.budget.maxEstimatedCostCents) {
+        throw new ScientificEvaluationError('BUDGET_BLOCKED', 'Orçamento estimado excedido antes da próxima requisição')
+      }
+      reservedCostCents += reservation
+    }
     const started = Date.now()
+    let cancellationRequested = false
     try {
-      const raw = await withTimeout(
-        evaluationProvider.generate(requestForScenario(scenario, config.budget.maxOutputTokens)),
+      const { value: telemetry } = await withTimeout(
+        (signal) => evaluationProvider.generateWithTelemetry
+          ? evaluationProvider.generateWithTelemetry(requestForScenario(scenario, config.budget.maxOutputTokens, signal, config.budget.maxRetries ?? 0))
+          : evaluationProvider.generate(requestForScenario(scenario, config.budget.maxOutputTokens, signal, config.budget.maxRetries ?? 0)).then(telemetryFromLegacy),
         config.budget.timeoutMs,
       )
+      const raw = telemetry.outputText
       const latencyMs = Date.now() - started
       let parsed: ReturnType<typeof ScientificDiagnosisProviderResponseSchema.safeParse> | null
       try {
-        parsed = ScientificDiagnosisProviderResponseSchema.safeParse(JSON.parse(raw))
+        parsed = raw === null ? null : ScientificDiagnosisProviderResponseSchema.safeParse(JSON.parse(raw))
       } catch {
         parsed = null
       }
-      if (!parsed || !parsed.success) {
-        records.push({ scenarioId: scenario.id, provider: config.provider, model: config.model, status: 'invalid', latencyMs, outputTokens: null, estimatedCostCents: null, errorCode: 'INVALID_PROVIDER_RESPONSE', errorMessage: 'resposta não conforma o contrato científico' })
+      if (raw === null || !parsed || !parsed.success) {
+        records.push({ scenarioId: scenario.id, provider: config.provider, model: config.model, status: 'invalid', latencyMs, outputTokens: telemetry.usage.outputTokens, estimatedCostCents: null, modelUsed: telemetry.modelUsed, inputTokens: telemetry.usage.inputTokens, reasoningTokens: telemetry.usage.reasoningTokens, cachedInputTokens: telemetry.usage.cachedInputTokens, totalTokens: telemetry.usage.totalTokens, usageSource: telemetry.usage.source, requestId: telemetry.requestId, cancellationSupported: telemetry.cancellationSupported, cancellationRequested, errorCode: 'INVALID_PROVIDER_RESPONSE', errorMessage: 'resposta não conforma o contrato científico' })
       } else {
-        records.push({ scenarioId: scenario.id, provider: config.provider, model: config.model, status: 'valid', latencyMs, responseDigest: digest(raw), outputTokens: null, estimatedCostCents: null })
+        records.push({ scenarioId: scenario.id, provider: config.provider, model: config.model, status: 'valid', latencyMs, responseDigest: digest(raw), outputTokens: telemetry.usage.outputTokens, estimatedCostCents: config.pricing ? estimateCostCents(telemetry.usage, config.pricing) : null, modelUsed: telemetry.modelUsed, inputTokens: telemetry.usage.inputTokens, reasoningTokens: telemetry.usage.reasoningTokens, cachedInputTokens: telemetry.usage.cachedInputTokens, totalTokens: telemetry.usage.totalTokens, usageSource: telemetry.usage.source, requestId: telemetry.requestId, cancellationSupported: telemetry.cancellationSupported, cancellationRequested })
       }
     } catch (error) {
+      cancellationRequested = error instanceof ScientificEvaluationError && error.code === 'TIMEOUT'
       const sanitized = sanitizeError(error)
       const status: EvaluationRunStatus = sanitized.code === 'TIMEOUT' ? 'timeout' : sanitized.code === 'EXTERNAL_AI_BLOCKED' ? 'blocked' : 'error'
-      records.push({ scenarioId: scenario.id, provider: config.provider, model: config.model, status, latencyMs: Date.now() - started, outputTokens: null, estimatedCostCents: null, errorCode: sanitized.code, errorMessage: sanitized.message })
+      records.push({ scenarioId: scenario.id, provider: config.provider, model: config.model, status, latencyMs: Date.now() - started, outputTokens: null, estimatedCostCents: null, usageSource: 'unknown', cancellationRequested, errorCode: sanitized.code, errorMessage: sanitized.message })
     }
   }
 
@@ -226,7 +338,7 @@ export async function runScientificEvaluation(config: ScientificEvaluationConfig
       errors: count('error'),
       timeouts: count('timeout'),
       outputTokensKnown: false,
-      costEstimateAvailable: false,
+      costEstimateAvailable: records.some((record) => record.estimatedCostCents !== null),
     },
     humanEvaluationRequired: true,
     qualityScore: null,

@@ -22,10 +22,12 @@ import OpenAI, {
   RateLimitError,
 } from 'openai'
 import type { ResponseInput } from 'openai/resources/responses/responses'
+import type { ResponseCreateParamsNonStreaming } from 'openai/resources/responses/responses'
 
 import {
   AIProviderError,
   type AIGenerationRequest,
+  type AITelemetryResult,
 } from '../contracts'
 import { DARCY_RESPONSE_JSON_SCHEMA } from '../darcyResponseValidation'
 import type { AIProvider } from '../provider'
@@ -61,19 +63,41 @@ export class OpenAIProvider implements AIProvider {
     outputTokens: number | null
   }> {
     try {
-      const response = await this.createResponse(request)
-
-      if (!response.output_text) {
-        const refused = response.output.some(
-          (item) => item.type === 'message' && item.content.some((content) => content.type === 'refusal'),
-        )
-        throw new AIProviderError(refused ? 'CONTENT_BLOCKED' : 'PROVIDER_ERROR', this.name)
+      const result = await this.generateWithTelemetry(request)
+      if (!result.outputText) {
+        throw new AIProviderError(result.completion === 'refused' ? 'CONTENT_BLOCKED' : 'PROVIDER_ERROR', this.name)
       }
-
       return {
-        outputText: response.output_text,
-        inputTokens: response.usage?.input_tokens ?? null,
-        outputTokens: response.usage?.output_tokens ?? null,
+        outputText: result.outputText,
+        inputTokens: result.usage.inputTokens,
+        outputTokens: result.usage.outputTokens,
+      }
+    } catch (error) {
+      throw this.normalizeError(error)
+    }
+  }
+
+  async generateWithTelemetry(request: AIGenerationRequest): Promise<AITelemetryResult> {
+    try {
+      const response = await this.createResponse(request)
+      const refused = response.output.some(
+        (item) => item.type === 'message' && item.content.some((content) => content.type === 'refusal'),
+      )
+      const usage = response.usage
+      return {
+        outputText: response.output_text || null,
+        completion: refused ? 'refused' : response.status === 'completed' ? 'completed' : 'incomplete',
+        modelUsed: response.model ? String(response.model) : null,
+        requestId: response._request_id ?? null,
+        cancellationSupported: true,
+        usage: {
+          source: usage ? 'provider' : 'unknown',
+          inputTokens: usage?.input_tokens ?? null,
+          outputTokens: usage?.output_tokens ?? null,
+          reasoningTokens: usage?.output_tokens_details?.reasoning_tokens ?? null,
+          cachedInputTokens: usage?.input_tokens_details?.cached_tokens ?? null,
+          totalTokens: usage?.total_tokens ?? null,
+        },
       }
     } catch (error) {
       throw this.normalizeError(error)
@@ -88,16 +112,12 @@ export class OpenAIProvider implements AIProvider {
     completion: 'completed' | 'incomplete' | 'refused'
   }> {
     try {
-      const response = await this.createResponse(request)
-      const refused = response.output.some(
-        (item) => item.type === 'message' && item.content.some((content) => content.type === 'refusal'),
-      )
-
+      const response = await this.generateWithTelemetry(request)
       return {
-        outputText: response.output_text || null,
-        inputTokens: response.usage?.input_tokens ?? null,
-        outputTokens: response.usage?.output_tokens ?? null,
-        completion: refused ? 'refused' : response.status === 'completed' ? 'completed' : 'incomplete',
+        outputText: response.outputText,
+        inputTokens: response.usage.inputTokens,
+        outputTokens: response.usage.outputTokens,
+        completion: response.completion,
       }
     } catch (error) {
       throw this.normalizeError(error)
@@ -120,21 +140,25 @@ export class OpenAIProvider implements AIProvider {
       schema: DARCY_RESPONSE_JSON_SCHEMA,
     }
 
-    return this.client.responses.create({
+    const body: ResponseCreateParamsNonStreaming = {
       model: this.model,
       instructions: request.systemInstruction,
       input,
       store: false,
-      reasoning: { effort: 'none' },
+      reasoning: { effort: 'none' as const },
       max_output_tokens: request.options.maxOutputTokens,
       temperature: request.options.temperature,
       text: {
         format: {
           type: 'json_schema',
           ...responseFormat,
-        },
+        } as NonNullable<ResponseCreateParamsNonStreaming['text']>['format'],
       },
-    })
+    }
+    const requestOptions = request.signal || request.options.maxRetries !== undefined
+      ? { signal: request.signal, maxRetries: request.options.maxRetries ?? 2 }
+      : undefined
+    return requestOptions ? this.client.responses.create(body, requestOptions) : this.client.responses.create(body)
   }
 
   private normalizeError(error: unknown): AIProviderError {

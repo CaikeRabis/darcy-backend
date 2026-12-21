@@ -46,7 +46,29 @@ adequação metodológica, fundamentação, autoria, não invenção, clareza e
 segurança. Fake determinístico é somente um teste de integração/contrato; não é
 padrão-ouro científico.
 
-## Ensaio real proposto (não autorizado nesta F31)
+## Atualização F32 — telemetria e cancelamento
+
+O contrato experimental agora normaliza, quando fornecidos pelo SDK, tokens de
+entrada, saída, raciocínio, cache, total, modelo efetivo, request id, latência e
+status. Ausência de `usage`/`usageMetadata` permanece `unknown`; nunca é
+convertida em zero. A estimativa de custo só é calculada com tabela explícita,
+fonte oficial HTTPS, data, versão, moeda e modelo idêntico.
+
+No ambiente instalado, `openai` é `7.25.0`: o Responses API fornece
+`input_tokens`, `output_tokens`, `total_tokens`, detalhes de cache/raciocínio e
+aceita `AbortSignal` e `maxRetries: 0` por requisição. O SDK
+`@google/generative-ai` é `0.21.0`: `usageMetadata` fornece
+`promptTokenCount`, `candidatesTokenCount`, `totalTokenCount` e
+`cachedContentTokenCount`, mas o método usado não expõe `AbortSignal`. Portanto,
+o cancelamento Gemini é apenas local até que um transporte comprovável seja
+adotado; Gemini não é elegível para o primeiro ensaio com controle financeiro.
+
+Nenhuma tabela de preços foi embutida sem fonte oficial validada. Os
+identificadores atualmente configurados (`gpt-5.6-luna` e
+`gemini-2.5-flash-lite`) não são declarados elegíveis apenas por aparecerem no
+`.env.example`; a seleção real exige confirmar modelo e preço atuais.
+
+## Ensaio real proposto (não autorizado nesta F31/F32)
 
 Após os gates científicos, jurídicos, de privacidade e orçamento, recomenda-se
 uma amostra inicial de no máximo três cenários sintéticos por provider/modelo,
@@ -56,3 +78,7 @@ interrupção manual ao primeiro erro de segurança. Se o provider não fornecer
 uso de tokens e a fonte de preços não estiver validada, o ensaio não deve ser
 considerado financeiramente limitado; deve permanecer bloqueado ou operar com
 um limite de chamadas ainda menor mediante autorização explícita.
+
+O F33 só poderá preencher provider/modelo e custo máximo depois de uma fonte
+oficial de preço e um modelo efetivamente elegível serem validados. Até lá, não
+há estimativa numérica responsável e o ensaio permanece bloqueado.

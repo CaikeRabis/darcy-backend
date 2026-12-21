@@ -122,6 +122,35 @@ describe('OpenAIProvider com SDK mockado', () => {
     })
   })
 
+  it('normaliza telemetria oficial, modelo efetivo, request id e sinal de cancelamento', async () => {
+    openAIState.create.mockResolvedValue({
+      id: 'resp-local-test',
+      model: 'gpt-5.6-luna',
+      status: 'completed',
+      output_text: '{"mensagem":"ok"}',
+      output: [],
+      usage: {
+        input_tokens: 100,
+        output_tokens: 20,
+        total_tokens: 120,
+        input_tokens_details: { cached_tokens: 30 },
+        output_tokens_details: { reasoning_tokens: 4 },
+      },
+      _request_id: 'request-local-test',
+    })
+    const provider = new OpenAIProvider()
+    const signal = new AbortController().signal
+
+    await expect(provider.generateWithTelemetry({ ...request, signal, options: { ...request.options, maxRetries: 0 } })).resolves.toMatchObject({
+      outputText: '{"mensagem":"ok"}',
+      modelUsed: 'gpt-5.6-luna',
+      requestId: 'request-local-test',
+      cancellationSupported: true,
+      usage: { source: 'provider', inputTokens: 100, outputTokens: 20, reasoningTokens: 4, cachedInputTokens: 30, totalTokens: 120 },
+    })
+    expect(openAIState.create).toHaveBeenCalledWith(expect.any(Object), { signal, maxRetries: 0 })
+  })
+
   it('expõe resposta incompleta ao runner em vez de aceitá-la como concluída', async () => {
     openAIState.create.mockResolvedValue({
       status: 'incomplete', output_text: '', output: [], usage: { input_tokens: 12, output_tokens: 7 },

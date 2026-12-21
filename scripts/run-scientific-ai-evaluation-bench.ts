@@ -11,6 +11,7 @@ async function main(): Promise<void> {
       maxOutputTokens: 2_048,
       maxConcurrency: 1,
       timeoutMs: 15_000,
+      maxRetries: 0,
     },
   })
 

@@ -15,6 +15,7 @@
 
 import type {
   AIGenerationRequest,
+  AITelemetryResult,
   AIProviderName,
 } from './contracts'
 
@@ -23,4 +24,7 @@ export interface AIProvider {
   readonly model: string
 
   generate(request: AIGenerationRequest): Promise<string>
+
+  /** Optional experimental telemetry; legacy callers continue using generate(). */
+  generateWithTelemetry?(request: AIGenerationRequest): Promise<AITelemetryResult>
 }

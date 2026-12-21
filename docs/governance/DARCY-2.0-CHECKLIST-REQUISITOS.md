@@ -351,3 +351,16 @@ D10 permanece parcial e não está liberado para Alpha/produção.
 | Avaliação comparativa real | NÃO EXECUTADA | Exige autorização temporária, orçamento/preços validados e gates institucionais |
 | Avaliação humana cega | PREPARADA | Ficha sem pontuação única; nenhum participante foi recrutado |
 | D01/D04/D06/D10/D11/D12 | INTEGRAÇÃO TÉCNICA LOCAL | Não homologados e não ativados em Alpha/produção |
+
+### Evidência F32 — telemetria e gate financeiro — 21/12/2026
+
+| Capacidade | Estado | Limite e evidência |
+| --- | --- | --- |
+| Usage OpenAI | IMPLEMENTADO LOCALMENTE | `usage` do Responses API normalizado; modelo efetivo e request id opcionais |
+| Usage Gemini | IMPLEMENTADO LOCALMENTE | `usageMetadata` normalizado; raciocínio ausente permanece `null` |
+| Uso ausente | IMPLEMENTADO LOCALMENTE | Fonte `unknown`; nunca tratado como zero |
+| Cancelamento OpenAI | PREPARADO | `AbortSignal` propagado e `maxRetries: 0`; cobrança remota não pode ser garantida |
+| Cancelamento Gemini | BLOQUEADO | SDK `@google/generative-ai` 0.21.0 não expõe sinal no transporte utilizado |
+| Gate de provider/modelo/orçamento | IMPLEMENTADO LOCALMENTE | Falha fechada sem autorização, preço oficial, modelo exato e limites |
+| Preços e modelos elegíveis | PENDENTE | Nenhuma tabela oficial foi validada ou incorporada |
+| Ensaio real | NÃO EXECUTADO | Requer autorização humana específica e conclusão dos gates |
