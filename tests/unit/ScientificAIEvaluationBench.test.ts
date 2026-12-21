@@ -125,6 +125,19 @@ describe('ScientificAIEvaluationBench', () => {
     expect(provider.generate).not.toHaveBeenCalled()
   })
 
+  it('exige teto explícito de tokens de entrada para ensaio real', () => {
+    const result = evaluateRealEvaluationGate({
+      ...config(),
+      provider: 'openai',
+      model: 'gpt-6-luna',
+      realEvaluationAuthorization: { approved: true, provider: 'openai', model: 'gpt-6-luna', expiresAt: new Date(Date.now() + 60_000).toISOString() },
+      budget: { maxRequests: 1, maxOutputTokens: 2048, maxConcurrency: 1, timeoutMs: 30_000, maxRetries: 0, maxEstimatedCostCents: 1 },
+      pricing: { provider: 'openai', model: 'gpt-6-luna', inputPer1kTokensCents: 0.01, outputPer1kTokensCents: 0.05, cachePricingMode: 'separate', cachedInputPer1kTokensCents: 0.001, currency: 'USD', source: 'https://developers.openai.com/api/docs/pricing', verifiedAt: new Date().toISOString(), version: 'standard-short-2026-12-21' },
+    })
+    expect(result.allowed).toBe(false)
+    expect(result.reasons).toContain('limite de tokens de entrada explícito ausente')
+  })
+
   it('rejeita concorrência maior que um para a futura avaliação real', async () => {
     await expect(runScientificEvaluation({ ...config(), budget: { ...config().budget, maxConcurrency: 2 } })).rejects.toMatchObject({ code: 'CONCURRENCY_LIMIT' })
   })

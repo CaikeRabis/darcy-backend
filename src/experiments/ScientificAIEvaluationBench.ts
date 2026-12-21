@@ -28,6 +28,8 @@ export interface ScientificEvaluationScenario {
 }
 export interface EvaluationBudget {
   maxRequests: number
+  /** Teto conservador de tokens de entrada por cenário; obrigatório no ensaio real. */
+  maxInputTokens?: number
   maxOutputTokens: number
   maxConcurrency: number
   timeoutMs: number
@@ -135,6 +137,7 @@ function ensurePositiveInteger(value: number, name: string): void {
 
 function validateBudget(budget: EvaluationBudget): void {
   ensurePositiveInteger(budget.maxRequests, 'maxRequests')
+  if (budget.maxInputTokens !== undefined) ensurePositiveInteger(budget.maxInputTokens, 'maxInputTokens')
   ensurePositiveInteger(budget.maxOutputTokens, 'maxOutputTokens')
   ensurePositiveInteger(budget.maxConcurrency, 'maxConcurrency')
   ensurePositiveInteger(budget.timeoutMs, 'timeoutMs')
@@ -165,6 +168,7 @@ export function evaluateRealEvaluationGate(config: ScientificEvaluationConfig): 
   if (config.budget.maxRetries !== 0) reasons.push('retries devem ser explicitamente 0')
   if (config.provider === 'gemini') reasons.push('cancelamento de transporte Gemini não é comprovado no SDK instalado')
   if (!config.budget.maxEstimatedCostCents || config.budget.maxEstimatedCostCents <= 0) reasons.push('limite financeiro explícito ausente')
+  if (!config.budget.maxInputTokens) reasons.push('limite de tokens de entrada explícito ausente')
   if (!config.pricing) reasons.push('preço oficial validado ausente')
   if (config.pricing && (config.pricing.provider !== config.provider || config.pricing.model !== config.model)) reasons.push('preço não corresponde ao provider/modelo')
   if (config.pricing && (!/^https:\/\//.test(config.pricing.source) || config.pricing.currency !== 'USD')) reasons.push('fonte/moeda de preço não validada')
@@ -279,7 +283,7 @@ export async function runScientificEvaluation(config: ScientificEvaluationConfig
   let reservedCostCents = 0
   for (const scenario of config.scenarios) {
     if (config.pricing && config.budget.maxEstimatedCostCents !== undefined) {
-      const conservativeInputTokens = Math.ceil((DEFAULT_SYSTEM_INSTRUCTION.length + scenario.prompt.length) / 2)
+      const conservativeInputTokens = config.budget.maxInputTokens ?? Math.ceil((DEFAULT_SYSTEM_INSTRUCTION.length + scenario.prompt.length) / 2)
       const reservation = estimateCostCents({
         source: 'provider',
         inputTokens: conservativeInputTokens,

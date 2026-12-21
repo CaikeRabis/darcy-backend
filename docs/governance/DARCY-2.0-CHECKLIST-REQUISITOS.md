@@ -362,5 +362,15 @@ D10 permanece parcial e não está liberado para Alpha/produção.
 | Cancelamento OpenAI | PREPARADO | `AbortSignal` propagado e `maxRetries: 0`; cobrança remota não pode ser garantida |
 | Cancelamento Gemini | BLOQUEADO | SDK `@google/generative-ai` 0.21.0 não expõe sinal no transporte utilizado |
 | Gate de provider/modelo/orçamento | IMPLEMENTADO LOCALMENTE | Falha fechada sem autorização, preço oficial, modelo exato e limites |
-| Preços e modelos elegíveis | PENDENTE | Nenhuma tabela oficial foi validada ou incorporada |
+| Preços e modelo candidato | PREPARADO | F33 documenta `gpt-6-luna` e preços Standard oficiais; disponibilidade da conta permanece pendente |
 | Ensaio real | NÃO EXECUTADO | Requer autorização humana específica e conclusão dos gates |
+### F33 — Pré-ensaio de IA real
+
+| Requisito | Estado | Evidência |
+|---|---|---|
+| Modelo/preço oficial documentados | APROVADO | `docs/scientific/F33_PRE_ENSAIO_IA_REAL.md` |
+| Três cenários sintéticos hashados | APROVADO | Catálogo F19 e ficha F33 |
+| Limites de tokens, timeout e retries | APROVADO | Gate da bancada e ficha F33 |
+| Disponibilidade da conta OpenAI | PENDENTE | Exige consulta autenticada autorizada |
+| Aprovação humana do ensaio | PENDENTE | Não concedida nesta tarefa |
+| Chamada real | NÃO EXECUTADA | Restrição explícita da F33 |

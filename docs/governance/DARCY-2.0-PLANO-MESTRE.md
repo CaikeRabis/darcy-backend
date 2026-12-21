@@ -539,3 +539,11 @@ limite financeiro e tabela de preços oficial validada. Nenhum preço foi
 inventado e nenhum modelo está elegível até essa validação. F32 não executou
 IA real, não enviou conteúdo, não persistiu respostas e não homologou D01,
 D04, D06, D10, D11 ou D12 com modelos reais.
+## F33 — Pré-ensaio de IA real
+
+Foi preparada a ficha técnica para um ensaio futuro com `gpt-6-luna`, três
+cenários sintéticos, limites de tokens, orçamento fail-closed, retries zero,
+cancelamento e ausência de persistência. A documentação oficial e a
+compatibilidade offline foram verificadas em 21/12/2026. Nenhuma chamada real
+foi executada; disponibilidade da conta e aprovação humana específica continuam
+pendentes.
