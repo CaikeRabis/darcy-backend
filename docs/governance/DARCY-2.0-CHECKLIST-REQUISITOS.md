@@ -337,3 +337,17 @@ declara D10 concluído nem libera Alpha/produção.
 | Transferência externa e base legal | Nenhum provider acionado; decisões institucionais pendentes | PENDENTE |
 
 D10 permanece parcial e não está liberado para Alpha/produção.
+
+### Evidência F31 — bancada comparativa offline — 21/12/2026
+
+| Capacidade | Estado | Limite e evidência |
+| --- | --- | --- |
+| Reutilização da arquitetura de providers | IMPLEMENTADO LOCALMENTE | `ScientificAIEvaluationBench` usa os contratos AIProvider e o fake; não cria cliente paralelo |
+| 12 cenários sintéticos F19 | PREPARADO | Catálogo carregado e validado com 12 IDs; sem dados privados |
+| Contrato estruturado e respostas malformadas | IMPLEMENTADO LOCALMENTE | Schema estrito; resposta inválida é rejeitada |
+| Bloqueio de OpenAI/Gemini | IMPLEMENTADO LOCALMENTE | Provider externo bloqueado por padrão, sem fallback e sem chaves em testes |
+| Limites de execução | IMPLEMENTADO LOCALMENTE | Requisições, tokens declarados, concorrência 1 e timeout; cancelamento cooperativo ainda pendente |
+| Tokens e custo | NÃO DISPONÍVEL | AIProvider não informa uso; não há teto financeiro garantido |
+| Avaliação comparativa real | NÃO EXECUTADA | Exige autorização temporária, orçamento/preços validados e gates institucionais |
+| Avaliação humana cega | PREPARADA | Ficha sem pontuação única; nenhum participante foi recrutado |
+| D01/D04/D06/D10/D11/D12 | INTEGRAÇÃO TÉCNICA LOCAL | Não homologados e não ativados em Alpha/produção |

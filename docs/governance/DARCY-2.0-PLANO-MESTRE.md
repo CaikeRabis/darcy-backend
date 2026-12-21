@@ -493,3 +493,28 @@ configuração passou em desktop, mobile/persistência e erro controlado (3/3),
 sem transmissão externa. D10 está tecnicamente homologado apenas localmente;
 retenção, base legal, responsáveis, exclusão definitiva e transferência externa
 continuam decisões humanas pendentes.
+
+## Registro F31 — bancada comparativa de IA offline — 21/12/2026
+
+Foi preparada uma bancada local reutilizável para a futura avaliação
+comparativa de providers científicos. O módulo reutiliza `AIProvider`,
+`AIGenerationRequest`, o fake determinístico e o schema estrito de diagnóstico;
+carrega os 12 cenários sintéticos F19, registra status/latência/digest e separa
+resultados automáticos de uma ficha cega de avaliação humana. Respostas
+malformadas são rejeitadas e não há persistência de diagnósticos ou decisões
+autorais.
+
+O modo padrão é offline e `e2e-fake`. OpenAI/Gemini permanecem bloqueados sem
+fallback e a autorização futura não é ativada no código de execução da F31.
+Foram definidos limites conservadores de amostra, tokens, concorrência e
+timeout; como o contrato de provider não informa tokens nem preços, nenhum teto
+financeiro é garantido. O contrato ainda não oferece cancelamento cooperativo,
+pendência obrigatória antes de um ensaio real.
+
+As capacidades de contrato, integração e segurança foram verificadas apenas
+localmente. Não houve chamada externa, consumo pago, envio de conteúdo privado,
+avaliação humana, homologação científica de IA real ou ativação em Alpha/
+produção. D01, D04, D06, D10, D11 e D12 recebem preparação técnica, não
+homologação; a próxima decisão exige autorização específica, dados sintéticos,
+provider/modelo declarados, orçamento validado e gates científico, jurídico e
+de privacidade.
