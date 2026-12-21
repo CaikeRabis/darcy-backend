@@ -108,6 +108,12 @@ describe('ScientificAIEvaluationBench', () => {
     expect(JSON.stringify(report)).not.toContain('Conteúdo bibliográfico')
   })
 
+  it('também sanitiza mensagens dos erros controlados da bancada', async () => {
+    const provider: AIProvider = { name: 'e2e-fake', model: 'f19-deterministic-fake', generate: vi.fn(async () => { throw new ScientificEvaluationError('PROVIDER_ERROR', 'token=credential-value') }) }
+    const report = await runScientificEvaluation(config(), provider)
+    expect(report.records[0].errorMessage).toBe('[redacted]')
+  })
+
   it('não persiste resultados e mantém o caso adversarial como dado', async () => {
     const report = await runScientificEvaluation(config())
     expect(report.records[0].scenarioId).toBe(scenario.id)

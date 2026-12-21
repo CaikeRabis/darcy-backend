@@ -159,10 +159,10 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
 }
 
 function sanitizeError(error: unknown): { code: string; message: string } {
-  if (error instanceof ScientificEvaluationError) return { code: error.code, message: error.message }
   const message = error instanceof Error ? error.message : 'erro não identificado'
+  const code = error instanceof ScientificEvaluationError ? error.code : 'PROVIDER_ERROR'
   return {
-    code: 'PROVIDER_ERROR',
+    code,
     message: message.replace(/(?:sk-[^\s]+|(?:key|token|password|secret)\s*[=:]?\s*[^\s]+|postgresql:\/\/[^\s]+)/gi, '[redacted]'),
   }
 }
