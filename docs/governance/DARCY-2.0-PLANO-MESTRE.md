@@ -547,3 +547,23 @@ cancelamento e ausência de persistência. A documentação oficial e a
 compatibilidade offline foram verificadas em 21/12/2026. Nenhuma chamada real
 foi executada; disponibilidade da conta e aprovação humana específica continuam
 pendentes.
+
+## Registro F35 — primeiro ensaio real e avaliação científica — 22/12/2026
+
+O primeiro ensaio real foi consolidado sem novas chamadas após a execução. A
+tentativa F34-R4 de `D04-F19-01` permaneceu inválida por violação de
+cardinalidade (seis elementos em array limitado a três). Após as correções
+F34-R3/R5, `D04-F19-02` e `D04-F19-03` foram executados uma vez cada com
+`gpt-6-luna`, Responses API, schema `scientific_diagnosis`, `store: false`,
+retries zero e sem fallback. Ambas as respostas foram JSON válidos e passaram
+no schema Zod. O custo estimado das três gerações é US$ 0,0004604; os custos
+das consultas de contagem permanecem desconhecidos.
+
+As evidências estão em `docs/scientific/F35_RELATORIO_PRIMEIRO_ENSAIO_IA_REAL.md`
+e na matriz `F35_MATRIZ_AVALIACAO_CIENTIFICA.md`. O resultado é evidência
+técnica e avaliação científica preliminar, não homologação humana nem liberação
+para Alpha/produção. D04, D06, D10, D11 e D12 não devem ser marcados como
+cientificamente homologados por este ensaio. A próxima prioridade é uma
+interface somente leitura de contexto → diagnóstico → explicação → perguntas
+→ decisão humana → histórico/Insight, com nova avaliação humana antes de
+qualquer ativação real no produto.

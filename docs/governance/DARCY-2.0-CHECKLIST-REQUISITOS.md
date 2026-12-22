@@ -374,3 +374,17 @@ D10 permanece parcial e não está liberado para Alpha/produção.
 | Disponibilidade da conta OpenAI | PENDENTE | Exige consulta autenticada autorizada |
 | Aprovação humana do ensaio | PENDENTE | Não concedida nesta tarefa |
 | Chamada real | NÃO EXECUTADA | Restrição explícita da F33 |
+
+### Evidência F35 — primeiro ensaio real — 22/12/2026
+
+| Requisito | Estado | Evidência e limite |
+|---|---|---|
+| Cenário F19-01 | INVÁLIDO HISTÓRICO | F34-R4 excedeu `elements.maxItems = 3`; não reclassificado nem repetido |
+| Cenários F19-02 e F19-03 | VALIDADO TECNICAMENTE | Uma geração por cenário, JSON/Zod válidos, telemetria disponível |
+| Schema científico explícito | APROVADO | `scientific_diagnosis`, `strict: false`, cardinalidades e propriedades fechadas |
+| Custos de geração | ESTIMADOS | US$ 0,0004604 acumulados; cobrança efetiva não substituída pela estimativa |
+| Custos de contagem | DESCONHECIDOS | F34-R6 não forneceu extrato financeiro |
+| Avaliação científica | PRELIMINAR | Matriz F35 criada; não houve adjudicação humana independente |
+| Respostas completas em artefato local | NÃO DISPONÍVEIS | Não reconstruir nem versionar respostas brutas |
+| Ativação em Alpha/produção | BLOQUEADA | Nenhuma autorização permanente ou liberação produtiva |
+| Próximo avanço | PROPOSTO | Interface somente leitura e fluxo explícito de decisão humana |
