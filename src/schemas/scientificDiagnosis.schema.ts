@@ -95,7 +95,7 @@ export const SCIENTIFIC_DIAGNOSIS_JSON_SCHEMA = {
           guidingQuestion: { type: 'string', minLength: 1, maxLength: 1_000 },
           methodologicalAlternatives: { type: 'array', maxItems: 3, items: { type: 'string', minLength: 1, maxLength: 500 } },
         },
-        required: ['category', 'elements', 'evidenceIds', 'explanation', 'guidingQuestion', 'methodologicalAlternatives'],
+        required: ['category', 'elements', 'evidenceIds', 'explanation', 'guidingQuestion'],
       },
     },
   },

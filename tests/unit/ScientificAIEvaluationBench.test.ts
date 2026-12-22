@@ -149,6 +149,60 @@ describe('ScientificAIEvaluationBench', () => {
     expect(report.automatic.validResponses).toBe(0)
   })
 
+  it('envia explicitamente o schema científico e não o fallback legado', async () => {
+    const provider: AIProvider = {
+      name: 'e2e-fake', model: 'f19-deterministic-fake',
+      generateWithTelemetry: vi.fn(async (request): Promise<AITelemetryResult> => {
+        expect(request.responseFormat).toMatchObject({ name: 'scientific_diagnosis', strict: false })
+        expect(request.responseFormat?.schema).toHaveProperty('properties.findings')
+        expect(request.responseFormat?.schema).not.toHaveProperty('properties.mensagem')
+        expect(request.responseFormat?.schema).toHaveProperty('properties.findings.items.properties.elements.maxItems', 3)
+        expect(request.responseFormat?.schema).toHaveProperty('properties.findings.items.properties.evidenceIds.maxItems', 6)
+        expect(request.systemInstruction).toContain('no máximo três elementos em elements')
+        return { outputText: '{"findings":[]}', completion: 'completed', modelUsed: null, requestId: null, cancellationSupported: false, usage: { source: 'unknown', inputTokens: null, outputTokens: null, reasoningTokens: null, cachedInputTokens: null, totalTokens: null } }
+      }),
+      generate: vi.fn(async () => '{"mensagem":"legado"}'),
+    }
+    const report = await runScientificEvaluation(config(), provider)
+    expect(report.records[0].status).toBe('valid')
+    expect(provider.generate).not.toHaveBeenCalled()
+  })
+
+  it('aceita finding com três elementos e rejeita a resposta F34-R4 com seis', async () => {
+    const validProvider: AIProvider = {
+      name: 'e2e-fake', model: 'f19-deterministic-fake',
+      generate: vi.fn(async () => JSON.stringify({ findings: [{
+        category: 'alinhamento',
+        elements: ['problema', 'objetivo_geral', 'metodologia'],
+        evidenceIds: ['problema', 'objetivo_geral', 'metodologia', 'resultados'],
+        explanation: 'Achado sintético válido.',
+        guidingQuestion: 'Qual evidência deve ser aprofundada?',
+      }] })),
+    }
+    const validReport = await runScientificEvaluation(config(), validProvider)
+    expect(validReport.records[0].status).toBe('valid')
+
+    const invalidProvider: AIProvider = {
+      name: 'e2e-fake', model: 'f19-deterministic-fake',
+      generate: vi.fn(async () => JSON.stringify({ findings: [{
+        category: 'alinhamento',
+        elements: ['problema', 'objetivo_geral', 'objetivo_especifico', 'metodologia', 'resultados', 'conclusao'],
+        evidenceIds: ['problema', 'objetivo_geral', 'objetivo_especifico', 'metodologia', 'resultados', 'conclusao'],
+        explanation: 'Resposta que reproduz a violação de cardinalidade observada na F34-R4.',
+        guidingQuestion: 'Qual elemento é prioritário?',
+        methodologicalAlternatives: [],
+      }] })),
+    }
+    const invalidReport = await runScientificEvaluation(config(), invalidProvider)
+    expect(invalidReport.records[0]).toMatchObject({ status: 'invalid', errorCode: 'INVALID_PROVIDER_RESPONSE' })
+  })
+
+  it('rejeita resposta do contrato legado de chat', async () => {
+    const provider: AIProvider = { name: 'e2e-fake', model: 'f19-deterministic-fake', generate: vi.fn(async () => '{"mensagem":"legado"}') }
+    const report = await runScientificEvaluation(config(), provider)
+    expect(report.records[0]).toMatchObject({ status: 'invalid', errorCode: 'INVALID_PROVIDER_RESPONSE' })
+  })
+
   it('registra timeout sem retry automático', async () => {
     const provider: AIProvider = { name: 'e2e-fake', model: 'f19-deterministic-fake', generate: vi.fn(() => new Promise<string>(() => undefined)) }
     const report = await runScientificEvaluation(config({ budget: { ...config().budget, timeoutMs: 5 } }), provider)
